@@ -176,11 +176,50 @@ for (const width of [1440, 390]) {
   });
   await check(width + ' legacy JS brightness lab', async () => {
     await page.goto(BASE + '/notes/pixels.html');
-    const before = await page.locator('#pixel-matrix').innerText();
-    await changeValue(page, '#brightness', 175);
-    const after = await page.locator('#pixel-matrix').innerText();
-    assert.notEqual(after, before);
-    assert.ok(await page.locator('#pixel-matrix span').count() === 64);
+    const matrixContrast = () => page.locator('#pixel-matrix').evaluate(grid => {
+      const canvas = document.querySelector('#pixel-canvas').getContext('2d');
+      const linear = n => n / 255 <= 0.04045 ? n / (255 * 12.92) : ((n / 255 + 0.055) / 1.055) ** 2.4;
+      const luminance = color => {
+        const [r,g,b] = color.match(/\d+/g).map(Number);
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+      };
+      return [...grid.querySelectorAll('span')].map((cell,i) => {
+        const style = getComputedStyle(cell);
+        const text = luminance(style.color), bg = luminance(style.backgroundColor);
+        const rendered = canvas.getImageData((i % 8) * 32 + 16, Math.floor(i / 8) * 32 + 16, 1, 1).data[0];
+        return { value: Number(cell.textContent), rendered, ratio: (Math.max(text,bg) + 0.05) / (Math.min(text,bg) + 0.05) };
+      });
+    });
+    const before = await matrixContrast();
+    await changeValue(page, '#brightness', 180);
+    const after = await matrixContrast();
+    assert.equal((await page.locator('#brightness-value').innerText()).trim(), '1.80');
+    assert.equal(Math.max(...after.map(v => v.value)), 255);
+    assert.notDeepEqual(after.map(v => v.value), before.map(v => v.value));
+    for (const [gain, matrix] of [[1,before], [1.8,after]]) {
+      assert.equal(matrix.length, 64);
+      assert.ok(matrix.every(v => v.value === v.rendered), 'matrix labels must match canvas pixels');
+      assert.ok(matrix.every(v => v.ratio >= 4.5), 'unreadable matrix labels at gain ' + gain + ': ' +
+        JSON.stringify(matrix.filter(v => v.ratio < 4.5)));
+    }
+    const photo = await page.locator('.rgb-photo-grid').evaluate(async grid => {
+      const frame = document.createElement('canvas');
+      frame.width = frame.height = 1;
+      const ctx = frame.getContext('2d');
+      const original = grid.querySelector('img');
+      await original.decode();
+      ctx.drawImage(original, 428, 320, 1, 1, 0, 0, 1, 1);
+      const rgb = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      const bands = [...grid.querySelectorAll('img')].slice(1).map(img => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.filter = getComputedStyle(img).filter;
+        ctx.drawImage(original, 428, 320, 1, 1, 0, 0, 1, 1);
+        return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      });
+      return {rgb,bands};
+    });
+    assert.deepEqual(photo.rgb, [163,9,6]);
+    assert.deepEqual(photo.bands, [[163,163,163],[9,9,9],[6,6,6]]);
   });
   await check(width + ' legacy JS convolution lab', async () => {
     await page.goto(BASE + '/notes/cnn.html');
