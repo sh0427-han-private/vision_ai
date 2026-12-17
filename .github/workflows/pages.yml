@@ -21,8 +21,7 @@ jobs:
           node --check assets/site.js
           node --test scripts/test_patchcore_math.cjs
           node --test scripts/test_pca_lab.cjs
-          python3 -m unittest discover -s scripts -p test_p4_examples.py -v
-          python3 -m unittest discover -s scripts -p test_patchcore_lab.py -v
+          python3 -m unittest discover -s scripts -p 'test*.py' -v
 
   deploy:
     if: github.event_name != 'pull_request'
