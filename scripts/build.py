@@ -1010,7 +1010,7 @@ def nav(current, prefix):
     return content
 
 
-def page(title, description, current, body, prefix='', toc=''):
+def page(title, description, current, body, prefix=''):
     rgb_assets = (
         f'<link rel="stylesheet" href="{prefix}assets/pixels-rgb/lab.css">'
         f'<script type="module" src="{prefix}assets/pixels-rgb/lab.js"></script>'
@@ -1022,8 +1022,8 @@ def page(title, description, current, body, prefix='', toc=''):
         if current == 'vit' else ''
     )
     return f'''<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(description)}"><meta name="theme-color" content="#14213b"><title>{escape(title)} · Vision AI Notes</title><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/site.css?v=20261002-contents"><script src="{prefix}assets/site.js?v=20261002-contents" defer></script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>{rgb_assets}{vit_assets}</head>
-<body data-page="{current}"><a class="skip" href="#main">본문으로 이동</a><aside id="sidebar" class="sidebar"><a class="brand" href="{prefix}index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Study Notes</a><p class="sub">이해하고, 연결하고, 쌓아가기.</p><nav aria-label="학습 주제">{nav(current, prefix)}</nav><div class="sidebar-foot">Personal study notebook<br><a href="https://github.com/sh0427-han-private/vision_ai">GitHub 저장소 ↗</a></div></aside><div class="shell"><header class="topbar"><button class="menu" type="button" aria-label="목차 열기" aria-controls="sidebar" aria-expanded="false">목차</button>{topic_tabs(current, prefix)}<a href="{prefix}index.html">전체 목차</a></header><div class="layout{' home' if current == 'home' else ''}"><main id="main">{body}</main>{toc}</div></div></body></html>'''
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(description)}"><meta name="theme-color" content="#14213b"><title>{escape(title)} · Vision AI Notes</title><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/site.css?v=20261217-chapter-nav"><script src="{prefix}assets/site.js?v=20261217-chapter-nav" defer></script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>{rgb_assets}{vit_assets}</head>
+<body data-page="{current}"><a class="skip" href="#main">본문으로 이동</a><div class="sidebar-backdrop" data-sidebar-backdrop hidden></div><aside id="sidebar" class="sidebar"><button type="button" class="sidebar-close" data-sidebar-close aria-label="사이트 목차 닫기">닫기</button><a class="brand" href="{prefix}index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Study Notes</a><p class="sub">이해하고, 연결하고, 쌓아가기.</p><nav aria-label="학습 주제">{nav(current, prefix)}</nav><div class="sidebar-foot">Personal study notebook<br><a href="https://github.com/sh0427-han-private/vision_ai">GitHub 저장소 ↗</a></div></aside><div class="shell"><header class="topbar"><button class="menu" type="button" aria-label="사이트 목차 열기" aria-controls="sidebar" aria-expanded="false">사이트 목차</button>{topic_tabs(current, prefix)}<a href="{prefix}index.html">전체 목차</a></header><div class="layout{' home' if current == 'home' else ''}"><main id="main" tabindex="-1">{body}</main></div></div></body></html>'''
 
 
 def miniature(slug):
@@ -1069,8 +1069,11 @@ def render():
         ('prml', 'ch4'): '<p>로지스틱의 직선 경계와 가까운 점의 투표를 하나의 가상 검사 데이터로 비교해 보세요. <a href="classical-models.html#features">k-NN과 로지스틱 회귀 →</a></p>',
     }
     for i, item in enumerate([*NOTES, statistics, classical_models]):
-        toc = '<aside class="toc" aria-label="이 페이지 목차"><p>이 페이지에서</p>' + ''.join(f'<a href="#{anchor}">{title}</a>' for anchor,title,_ in item['sections']) + '<a href="#sources">출처와 더 확인할 자료</a></aside>'
-        body = f'<header><p class="eyebrow">{item["label"]}</p><h1>{item["title"]}</h1><p class="lead">{item["subtitle"]}</p><div class="meta"><span class="tag">{item["group"]}</span><span class="tag">예상 학습 {item["minutes"]}분</span><span class="tag">수치 예시 · 직접 그린 도식</span></div></header>'
+        toc = ('<details id="chapter-jumps" class="toc chapter-jumps"><summary>이 페이지 목차</summary>'
+               '<nav aria-label="이 페이지 목차">'
+               + ''.join(f'<a href="#{anchor}">{title}</a>' for anchor,title,_ in item['sections'])
+               + '<a href="#sources">출처와 더 확인할 자료</a></nav></details>')
+        body = f'<header><p class="eyebrow">{item["label"]}</p><h1>{item["title"]}</h1><p class="lead">{item["subtitle"]}</p><div class="meta"><span class="tag">{item["group"]}</span><span class="tag">예상 학습 {item["minutes"]}분</span><span class="tag">수치 예시 · 직접 그린 도식</span></div></header>' + toc
         body += ''.join(
             f'<section class="article-section" id="{anchor}"><h2>{title}</h2>'
             f'{content}{supplemental_links.get((item["slug"], anchor), "")}{section_paper_figures(item["slug"], anchor)}{section_reference_figures(item["slug"], anchor)}{section_visuals(item["slug"], anchor)}</section>'
@@ -1084,7 +1087,7 @@ def render():
             nex = NOTES[i+1] if i+1 < len(NOTES) else None
         body = annotate_first_terms(body, item["slug"])
         body += '<nav class="pager" aria-label="이전 다음 자료">' + (f'<a href="{prev["slug"]}.html">← {prev["title"].split(":")[0]}</a>' if prev else '<a href="../index.html">← 전체 자료</a>') + (f'<a href="{nex["slug"]}.html">{nex["title"].split(":")[0]} →</a>' if nex else '<a href="../index.html">전체 자료 →</a>') + '</nav><footer class="footer">Vision AI Notes · 개인 학습 자료 · 최초 작성 2026.09.22</footer>'
-        html = page(item['title'], item['subtitle'], item['slug'], body, '../', toc)
+        html = page(item['title'], item['subtitle'], item['slug'], body, '../')
         # A document may contain multiple independent SVGs; marker IDs must be unique.
         counter = 0
         pieces = html.split('<figure>')

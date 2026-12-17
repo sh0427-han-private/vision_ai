@@ -35,12 +35,79 @@ if (document.body.dataset.page === 'home') {
   window.addEventListener('popstate', select_topic);
   select_topic();
 }
+
+const chapter_jumps = document.querySelector('#chapter-jumps');
+if (chapter_jumps) {
+  const article_header = chapter_jumps.previousElementSibling;
+  const layout = article_header.closest('.layout');
+  const wide_chapter = matchMedia('(min-width: 1601px)');
+  let inline_open = chapter_jumps.open;
+
+  function place_chapter_jumps() {
+    const was_wide = chapter_jumps.parentElement === layout;
+    if (wide_chapter.matches && !was_wide) {
+      inline_open = chapter_jumps.open;
+      layout.append(chapter_jumps);
+      chapter_jumps.open = true;
+    } else if (!wide_chapter.matches && was_wide) {
+      article_header.after(chapter_jumps);
+      chapter_jumps.open = inline_open;
+    }
+  }
+
+  place_chapter_jumps();
+  wide_chapter.addEventListener('change', place_chapter_jumps);
+}
+
 const menu_button = document.querySelector('.menu');
 const sidebar = document.querySelector('.sidebar');
-function close_menu() { sidebar.classList.remove('open'); menu_button.setAttribute('aria-expanded', 'false'); }
-menu_button?.addEventListener('click', () => { const is_open = sidebar.classList.toggle('open'); menu_button.setAttribute('aria-expanded', String(is_open)); });
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close_menu(); });
-document.addEventListener('click', (event) => { if (!sidebar.contains(event.target) && !menu_button.contains(event.target)) close_menu(); });
+const sidebar_close = document.querySelector('[data-sidebar-close]');
+const sidebar_backdrop = document.querySelector('[data-sidebar-backdrop]');
+if (menu_button && sidebar && sidebar_close && sidebar_backdrop) {
+  document.body.classList.add('site-nav-ready');
+  const narrow_sidebar = matchMedia('(max-width: 800px)');
+  const drawer_open = () => narrow_sidebar.matches && sidebar.classList.contains('open');
+  function focus_stops() {
+    return [...sidebar.querySelectorAll('button:not([disabled]),a[href]')].filter(el => el.getClientRects().length);
+  }
+  function set_drawer(open, { restore = false } = {}) {
+    const show = narrow_sidebar.matches && open;
+    const in_drawer = sidebar.contains(document.activeElement);
+    sidebar.classList.toggle('open', show);
+    // Restore focus before making the previous focus target inert.
+    if (!show && narrow_sidebar.matches && (restore || in_drawer)) menu_button.focus();
+    sidebar.inert = narrow_sidebar.matches && !show;
+    sidebar_backdrop.hidden = !show;
+    menu_button.setAttribute('aria-expanded', String(show));
+    if (show) sidebar_close.focus();
+    else if (!narrow_sidebar.matches && document.activeElement === sidebar_close) sidebar.querySelector('.brand').focus();
+  }
+
+  set_drawer(false);
+  narrow_sidebar.addEventListener('change', () => set_drawer(false));
+  menu_button.addEventListener('click', () => set_drawer(!drawer_open(), { restore: drawer_open() }));
+  sidebar_close.addEventListener('click', () => set_drawer(false, { restore:true }));
+  sidebar_backdrop.addEventListener('click', () => set_drawer(false, { restore:true }));
+  document.addEventListener('keydown', event => {
+    if (!drawer_open()) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      set_drawer(false, { restore:true });
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const stops = focus_stops();
+    const first = stops[0], last = stops.at(-1);
+    if (!first) return;
+    if (event.shiftKey && (document.activeElement === first || !sidebar.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !sidebar.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
 
 // Grayscale field with a bright region: all displayed numbers are actual pixels.
 const brightness = document.querySelector('#brightness');
