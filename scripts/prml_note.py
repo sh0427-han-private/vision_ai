@@ -1,5 +1,7 @@
 """PRML textbook-map note for the Vision AI study site."""
 
+from pca_lab import pca_lab
+
 
 def register_prml(
     note,
@@ -339,9 +341,10 @@ sample하고 weight <code>p(x)/q(x)</code>를 사용합니다. q가 중요한 �
                 "12장. Continuous Latent Variables: 고차원 데이터를 낮은 좌표로 설명",
                 """
 <p>PCA는 가장 큰 분산 방향을 찾는 관점과 reconstruction error를 최소화하는 관점이
-같은 해로 이어집니다. Probabilistic PCA(PPCA)는 PCA를 Gaussian latent-variable
-model로 표현해 likelihood와 EM, Bayesian 확장으로 연결합니다.</p>
+같은 해로 이어집니다.</p>
 """
+                + pca_lab()
+                + """<p>Probabilistic PCA(PPCA)는 PCA를 Gaussian latent-variable model로 표현해 likelihood와 EM, Bayesian 확장으로 연결합니다.</p>"""
                 + equation(
                     "PPCA 생성 모델:\n"
                     "z ~ N(0, I)\n"

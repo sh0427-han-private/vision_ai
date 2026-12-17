@@ -1,0 +1,50 @@
+.pca-lab { margin-block: 1.35rem; }
+.pca-lab .lab-heading h3 { margin: 0; }
+.pca-lab > p { margin: .6rem 0; word-break: keep-all; overflow-wrap: anywhere; }
+.pca-lab .pca-controls { min-inline-size: 0; display: flex; flex-wrap: wrap; gap: .65rem 1.05rem; align-items: center; margin: .65rem 0 .8rem; padding: .6rem .75rem; border: 1px solid #cbdbe6; border-radius: 7px; background: #fff; }
+.pca-lab .pca-controls label, .pca-dim { display: flex; flex-wrap: wrap; align-items: center; gap: .37rem; font-size: .85rem; font-weight: 650; }
+.pca-lab .pca-controls input { accent-color: #096b60; width: 1.1em; height: 1.1em; }
+.pca-lab .pca-dim button { font: inherit; color: #1d3757; background: #eef5f8; border: 1px solid #b0c5d2; border-radius: 4px; padding: .24rem .48rem; cursor: pointer; }
+.pca-lab .pca-dim button[aria-pressed="true"] { background: #125874; border-color: #125874; color: #fff; }
+.pca-lab :is(button,input,summary):focus-visible { outline: 3px solid #164da5; outline-offset: 2px; }
+.pca-lab .pca-plots { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .6rem; }
+.pca-lab .pca-plots figure { min-width: 0; margin: 0; padding: .55rem; border: 1px solid #cddce6; border-radius: 7px; background: #fff; }
+.pca-lab .pca-plots h4 { margin: 0 0 .38rem; font-size: .91rem; color: #142b46; }
+.pca-lab .pca-plots h4 span { color: #096b60; font-size: .73rem; margin-right: .27rem; }
+.pca-lab .pca-plots svg { display: block; width: 100%; height: auto; background: #f6fafc; }
+.pca-lab .pca-plots svg text { font: 11px system-ui,sans-serif; fill: #3b5066; }
+.pca-lab .pca-axis { stroke: #7a9cad; stroke-width: 1.15; }
+.pca-lab .pca-axis-2 { stroke: #416a8d; }
+.pca-lab .pca-plots .pca-axis-title { font-weight: 650; fill: #2e526d; }
+.pca-lab .pca-tick { fill: #566f87; }
+.pca-lab .pca-dot { fill: #0a776b; }
+.pca-lab .pca-ref { fill: #035649; stroke: #fff; stroke-width: 1.2; }
+.pca-lab .pca-query { fill: none; stroke: #a74e17; stroke-width: 2.1; }
+.pca-lab .pca-plots .pca-query-label { font-weight: 750; fill: #8a4012; }
+.pca-lab .pca-sample-distance { stroke: #9e5f2c; stroke-width: 1.8; stroke-dasharray: 4 3; }
+.pca-lab .pca-recon-mark { fill: none; stroke: #166c90; stroke-width: 1.2; }
+.pca-lab .pca-plots figcaption { margin: .4rem 0 0; padding: 0; color: #3a536b; font-size: .76rem; }
+.pca-lab .pca-variance-bars { margin-block: .55rem; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .6rem; }
+.pca-lab .pca-pc { display: grid; grid-template-columns: auto 1fr; column-gap: .35rem; font-size: .73rem; color: #3c5970; }
+.pca-lab .pca-pc strong { text-align: right; font-variant-numeric: tabular-nums; }
+.pca-lab .pca-pc .pca-bar-track { grid-column: 1 / -1; border-radius: 3px; overflow: hidden; height: .36rem; background: #e3ebed; }
+.pca-lab .pca-bar-track i { display: block; height: 100%; background: #7d929d; }
+.pca-lab .pca-kept .pca-bar-track i { background: #14766a; }
+.pca-lab .pca-result { margin: .7rem 0; padding: .7rem .85rem; background: #eaf5f2; color: #183e57; border-left: 3px solid #0c7166; border-radius: 3px; }
+.pca-lab .pca-result p { margin: .3rem 0 0; font-size: .85rem; }
+.pca-lab .pca-numbers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; }
+.pca-lab .pca-numbers p { min-width: 0; line-height: 1.35; font-size: .75rem; word-break: keep-all; }
+.pca-lab .pca-numbers strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; display: block; }
+.pca-lab .pca-details { margin: .7rem 0; }
+.pca-lab .pca-details summary { color: #213c56; font-size: .88rem; }
+.pca-lab .pca-points { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.pca-lab .pca-points :is(th,td) { padding: .28rem .35rem; }
+.pca-lab .pca-points caption { text-align: left; font-size: .86rem; }
+.pca-lab .lab-note { font-size: .82rem; }
+@media(max-width: 630px) {
+  .pca-lab .pca-plots { grid-template-columns: minmax(0,1fr); }
+  .pca-lab .pca-plots figure { box-sizing: border-box; width: min(100%,350px); justify-self: center; }
+  .pca-lab .pca-pc { grid-template-columns: 1fr; }
+  .pca-lab .pca-pc span { white-space: nowrap; }
+  .pca-lab .pca-pc strong { text-align: left; }
+}
