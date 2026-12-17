@@ -120,7 +120,7 @@ def register_foundation_notes(note, section, table, callout, equation, svg):
                 ]) + callout("주의", "PyTorch의 Tensor와 수학적 텐서 이론은 관련되지만 완전히 같은 범위를 뜻하지 않습니다. 축 순서, dtype, device 및 단위를 구분해야 합니다.")),
             section("python", "재현 가능한 Python",
                 code("x = [[[0, 1, 2], [3, 4, 5]],\n     [[6, 7, 8], [9, 10, 11]]]\nshape = (len(x), len(x[0]), len(x[0][0]))\nprint(shape, shape[0] * shape[1] * shape[2])", "(2, 2, 3) 12")
-                + related([("선수 Matrix", "matrix.html#matrix"), ("Shape/Axis", "shape.html#shape"), ("Image Tensor 기존 설명", "pixels.html#layout")], "NumPy ndarray 사용법")),
+                + related([("선수 Matrix", "matrix.html#matrix"), ("Shape/Axis", "shape.html#shape"), ("Image Tensor 기존 설명", "pixels.html#layout"), ("공원 사진 RGB 실습", "pixels.html#rgb-3d")], "NumPy ndarray 사용법")),
         ],
         [("PyTorch · Tensor", "https://docs.pytorch.org/docs/stable/tensors.html", "Tensor의 shape·dtype·device")],
     )
