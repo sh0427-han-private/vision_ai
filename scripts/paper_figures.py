@@ -671,23 +671,29 @@ def _pc_coreset():
 
 
 def _pc_nearest():
-    b=[]
-    b.append(_panel(35,120,1130,500,"a","Nearest-neighbor distance in feature space"))
-    # clusters
-    for i in range(18):
-        x=230+(i%6)*42+((i*17)%18);y=260+(i//6)*58+((i*13)%23)
+    b = [_panel(35,120,1130,500,"a","Nearest-neighbor distance in feature space")]
+    normals = [
+        (230 + (i % 6)*42 + (i*17)%18, 260 + (i // 6)*58 + (i*13)%23)
+        for i in range(18)
+    ] + [
+        (540 + (i % 5)*38 + (i*11)%20, 350 + (i // 5)*52 + (i*7)%20)
+        for i in range(14)
+    ]
+    for x, y in normals:
         b.append(f'<circle cx="{x}" cy="{y}" r="9" fill="#08796f" opacity=".78"/>')
-    for i in range(14):
-        x=540+(i%5)*38+((i*11)%20);y=350+(i//5)*52+((i*7)%20)
-        b.append(f'<circle cx="{x}" cy="{y}" r="9" fill="#08796f" opacity=".7"/>')
-    b.append('<circle cx="330" cy="330" r="15" fill="#2454d8"/><text x="345" y="325" class="label">normal-like query</text>')
-    b.append('<circle cx="890" cy="250" r="16" fill="#a24d18"/><text x="910" y="245" class="label">abnormal-like query</text>')
-    b.append('<path d="M330 330 L315 318" stroke="#2454d8" stroke-width="4" stroke-dasharray="6 5"/>')
-    b.append('<path d="M890 250 L680 350" stroke="#a24d18" stroke-width="4" stroke-dasharray="8 6"/>')
+    queries = [
+        (330, 330, "#2454d8", "normal-like query", 345, 305),
+        (890, 250, "#a24d18", "abnormal-like query", 910, 245),
+    ]
+    for x, y, color, label, lx, ly in queries:
+        nx, ny = min(normals, key=lambda p: (x-p[0])**2 + (y-p[1])**2)
+        b.append(f'<path d="M{x} {y} L{nx} {ny}" stroke="{color}" stroke-width="3" stroke-dasharray="6 4"/>')
+        b.append(f'<circle cx="{x}" cy="{y}" r="15" fill="none" stroke="{color}" stroke-width="3"/>')
+        b.append(f'<text x="{lx}" y="{ly}" class="label">{label}</text>')
     b.append('<text x="210" y="525" class="body">short nearest distance → low anomaly score</text>')
     b.append('<text x="720" y="525" class="body">long nearest distance → high anomaly score</text>')
     return _svg("Figure 4. Nearest-neighbor anomaly scoring",
-                "test descriptor와 가장 가까운 정상 descriptor의 거리를 anomaly score로 사용합니다.", "".join(b), 660)
+                "점선은 각 검사 특징에서 가장 가까운 정상 특징의 중심까지 이어집니다.", "".join(b), 660)
 
 
 def _pc_heatmap():
