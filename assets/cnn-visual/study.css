@@ -1,0 +1,12 @@
+[data-cnn-host] {
+  display: block;
+  width: 100%;
+  height: clamp(410px, 51vw, 620px);
+  margin-block: 12px;
+}
+@media(max-width:650px) {
+  [data-cnn-host] { height: clamp(465px, 80dvh, 660px); }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  [data-cnn-host] { height: 400px; }
+}
