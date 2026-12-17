@@ -10,6 +10,7 @@ from extra_diagrams import build_extra_diagrams, EXTRA_DIAGRAM_META
 from paper_figures import build_paper_figures, PAPER_FIGURE_META
 from reference_figures import build_reference_figures, REFERENCE_FIGURE_META, REFERENCE_VISUALS
 from patchcore_lab import patchcore_lab
+from vit_attention_lab import vit_attention_lab
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -944,6 +945,11 @@ vit["sections"][0] = (
     "대표 논문 ViT · Transformer를 이미지 분류에 적용한 문제 설정",
     vit["sections"][0][2],
 )
+for i, (anchor, title, content) in enumerate(vit['sections']):
+    if anchor == 'attention':
+        vit['sections'][i] = (anchor, title, content + vit_attention_lab())
+    elif anchor == 'patches':
+        vit['sections'][i] = (anchor, title, content + '<p><a href="#vit-token-lab">이제 한 패치의 숫자가 Attention 가중합까지 가는 과정 보기 →</a></p>')
 patchcore = next(item for item in NOTES if item["slug"] == "patchcore")
 patchcore["sections"][0] = (
     patchcore["sections"][0][0],
@@ -1005,8 +1011,13 @@ def page(title, description, current, body, prefix='', toc=''):
         f'<script type="module" src="{prefix}assets/pixels-rgb/lab.js"></script>'
         if current == 'pixels' else ''
     )
+    vit_assets = (
+        f'<link rel="stylesheet" href="{prefix}assets/vit-attention-lab.css">'
+        f'<script defer src="{prefix}assets/vit-attention-lab.js"></script>'
+        if current == 'vit' else ''
+    )
     return f'''<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(description)}"><meta name="theme-color" content="#14213b"><title>{escape(title)} · Vision AI Notes</title><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/site.css?v=20261002-contents"><script src="{prefix}assets/site.js?v=20261002-contents" defer></script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>{rgb_assets}</head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(description)}"><meta name="theme-color" content="#14213b"><title>{escape(title)} · Vision AI Notes</title><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/site.css?v=20261002-contents"><script src="{prefix}assets/site.js?v=20261002-contents" defer></script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>{rgb_assets}{vit_assets}</head>
 <body data-page="{current}"><a class="skip" href="#main">본문으로 이동</a><aside id="sidebar" class="sidebar"><a class="brand" href="{prefix}index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Study Notes</a><p class="sub">이해하고, 연결하고, 쌓아가기.</p><nav aria-label="학습 주제">{nav(current, prefix)}</nav><div class="sidebar-foot">Personal study notebook<br><a href="https://github.com/sh0427-han-private/vision_ai">GitHub 저장소 ↗</a></div></aside><div class="shell"><header class="topbar"><button class="menu" type="button" aria-label="목차 열기" aria-controls="sidebar" aria-expanded="false">목차</button>{topic_tabs(current, prefix)}<a href="{prefix}index.html">전체 목차</a></header><div class="layout{' home' if current == 'home' else ''}"><main id="main">{body}</main>{toc}</div></div></body></html>'''
 
 
