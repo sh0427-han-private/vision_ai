@@ -1,0 +1,101 @@
+{
+  "upstream_html_sha256": "a24aa711209e5c52d06bbb893bf1c28cebfe68a48ff48984c78d38c4a0a5f759",
+  "renderer_sha256": "cfdb599867bb34c58ab491fea47f0b05e35a5371b886d9d586dbfd54ed363c6a",
+  "renderer_normalized_sha256": "c09a91018090317df9a0efd6aaa50b3b27fdad404b9ddd699318086592235198",
+  "invoked_renderer_sha256": "9d631eef488af6268942195e49346acd0ee1953572f8001309a99b0400716fa4",
+  "payload_sha256": "f38db9e210f9186001fc6e0a8007501e70ef0bc932d127875bcc053da04e1332",
+  "bundle_sha256": "0597177857ca987257e2236ffb9c3d4c124233cb295772a0fd52fbaef82a101e",
+  "font_sha256": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4",
+  "images_sha256": {
+    "photo": "88ce6aa1a81b3bf76ff7cbab3b6cbc422fe9a49d030b7d3cd5112ab96b081c11",
+    "apple": "5ef31f040ee35c663bc868b2253212d3759cbe110ebe6e8a88c5e5e440cb19a4"
+  },
+  "image": {
+    "author": "Amanda Mills / CDC Public Health Image Library",
+    "url": "https://wwwn.cdc.gov/phil/Details.aspx?pid=13652",
+    "rights": "공개 도메인",
+    "photoSHA": "88ce6aa1a81b3bf76ff7cbab3b6cbc422fe9a49d030b7d3cd5112ab96b081c11",
+    "inputSHA": "5ef31f040ee35c663bc868b2253212d3759cbe110ebe6e8a88c5e5e440cb19a4",
+    "sourceSha": "50aec33098bb2d30b7a220554deee1c0cc123236b2855b1c00fd26414459ff37",
+    "crop": "정사각형 자르기 후 32×32 평균 리사이즈"
+  },
+  "model": "설명용 CNN",
+  "trained": false,
+  "input_shape": [
+    32,
+    32,
+    3
+  ],
+  "layer_shapes": [
+    [
+      "Conv 1",
+      [
+        32,
+        32,
+        4
+      ]
+    ],
+    [
+      "Pool 1",
+      [
+        16,
+        16,
+        4
+      ]
+    ],
+    [
+      "Conv 2",
+      [
+        16,
+        16,
+        16
+      ]
+    ],
+    [
+      "Pool 2",
+      [
+        8,
+        8,
+        16
+      ]
+    ],
+    [
+      "Flatten",
+      [
+        1024
+      ]
+    ],
+    [
+      "FC",
+      [
+        3
+      ]
+    ]
+  ],
+  "calculation_checks": {
+    "independentForward": true,
+    "conv1Positions": 4096,
+    "conv2Positions": 4096,
+    "conv1MaxError": 1.7043203115463257e-07,
+    "conv2MaxError": 5.960464477539063e-08,
+    "flattenSize": 1024
+  },
+  "educational_output_scores": [
+    {
+      "id": 0,
+      "name": "초록 사과 예시",
+      "score": 1.2767797708511353
+    },
+    {
+      "id": 1,
+      "name": "붉은 물체 예시",
+      "score": -0.010068397037684917
+    },
+    {
+      "id": 2,
+      "name": "기타 예시",
+      "score": -0.13856884837150574
+    }
+  ],
+  "runtime": "Same precomputed educational CNN v6. Standalone page shell scoped for native Canvas reuse only. No online inference."
+}

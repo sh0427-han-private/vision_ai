@@ -952,6 +952,17 @@ patchcore["sections"][0] = (
 
 
 extend_p4_notes(NOTES, section, table, callout, equation, svg)
+cnn_sections = next(item['sections'] for item in NOTES if item['slug'] == 'cnn')
+after_overview = next(index + 1 for index, (anchor, _, _) in enumerate(cnn_sections) if anchor == 'overview')
+cnn_sections.insert(after_overview, section(
+    'cnn-3d', 'Convolutional Neural Network (CNN)',
+    '<p>32×32 컬러 사진에서 특징 맵 4장, 16장이 만들어지고, 풀링·Flatten·완전연결층을 거쳐 점수 3개가 되는 과정을 봅니다. 화면 하단 화살표로 이동하고, 합성곱을 훑는 중에는 잠시 멈출 수 있습니다.</p>'
+    '<link rel="stylesheet" href="../assets/cnn-visual/study.css">'
+    '<div data-cnn-host aria-label="작은 CNN의 입력에서 결과까지"><noscript>시각화에는 자바스크립트가 필요합니다. 아래 합성곱 계산은 그대로 볼 수 있습니다.</noscript></div>'
+    '<p class="small">직접 정한 가중치로 작은 CNN의 순전파를 실제 계산한 예입니다. 학습된 모델이나 실제 품질 검사 정확도를 뜻하지 않습니다. <a href="../assets/cnn-visual/v6-provenance.json">입력과 계산 근거</a></p>'
+    '<script type="module" src="../assets/cnn-visual/study.js"></script>'
+))
+
 
 
 TOPIC_LABELS = {'ai': 'AI', 'vision': 'Vision AI'}
