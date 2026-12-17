@@ -75,11 +75,10 @@ for (const width of [1440, 390]) {
             { timeout: 20000 },
           );
           const section = page.locator('#' + anchorName);
-          assert.ok(
-            (await section.locator('h2').innerText()).includes(
-              anchorName === 'kernel' ? 'Kernel' : 'Pooling',
-            ),
-          );
+          const expectedHeading = anchorName === 'kernel'
+            ? /작은 숫자 격자/ : /최대 풀링과 평균 풀링/;
+          assert.match(await section.locator('h2').innerText(), expectedHeading,
+            'The same deep link must show its intended Korean section: ' + anchorName);
           await section.evaluate(element => {
             window.scrollTo({
               top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 30),
