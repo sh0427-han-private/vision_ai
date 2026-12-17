@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 
 from reference_notes import register_reference_notes
+from statistics_note import make_statistics_note
 from foundations_note import register_foundation_notes, extend_p4_notes
 from pixels_rgb_lab import rgb_study_lab
 from extra_diagrams import build_extra_diagrams, EXTRA_DIAGRAM_META
@@ -280,6 +281,9 @@ EQUATION_TEX.update({
 })
 
 PAGE_TERMS = {
+    "statistics": [
+        ("ANOVA", "Analysis of Variance", "조건 간 변동을 조건 안의 변동과 비교해 평균 차이를 검사하는 분산분석"),
+    ],
     "pixels": [
         ("RGB", "Red, Green, Blue", "빨강·초록·파랑의 세 색상 채널"),
         ("BGR", "Blue, Green, Red", "OpenCV에서 흔히 사용하는 파랑·초록·빨강 채널 순서"),
@@ -965,7 +969,7 @@ TOPIC_LABELS = {'ai': 'AI', 'vision': 'Vision AI'}
 
 
 def topic_for(slug):
-    return 'ai' if slug in ('training', 'prml', 'scalar', 'vector', 'matrix',
+    return 'ai' if slug in ('training', 'prml', 'statistics', 'scalar', 'vector', 'matrix',
                          'tensor', 'shape', 'dot-product', 'function') else 'vision'
 
 
@@ -1028,6 +1032,8 @@ def miniature(slug):
         return '<svg viewBox="0 0 390 100" aria-hidden="true">' + ''.join(f'<rect x="{x*16+28}" y="{y*16+18}" width="13" height="13" rx="2" fill="#769aeb"/>' for y in range(4) for x in range(4)) + ''.join(f'<path d="M 106 50 L {160+i*28} 32" stroke="#a4b8df"/>' for i in range(7)) + ''.join(f'<rect x="{150+i*28}" y="35" width="19" height="33" rx="3" fill="{ "#0b9286" if i==0 else "#2454d8"}"/>' for i in range(7)) + '</svg>'
     if slug == 'patchcore':
         return '<svg viewBox="0 0 390 100" aria-hidden="true">' + ''.join(f'<circle cx="{30+(i*39)%150}" cy="{17+(i*29)%70}" r="4" fill="#91acd8"/>' for i in range(25)) + '<path d="M 193 50 H 240" stroke="#2454d8" stroke-width="2"/><rect x="260" y="15" width="90" height="70" rx="8" fill="#e2ecef"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="7" fill="#08796f"/>' for x,y in [(278,33),(328,33),(301,53),(277,72),(330,72)]) + '</svg>'
+    if slug == 'statistics':
+        return '<svg viewBox="0 0 390 100" aria-hidden="true"><path d="M150 10v80M248 10v80" stroke="#8999ac" stroke-dasharray="5 5"/><path d="M220 32h42m-42-7v14m42-14v14M86 64h244m-244-7v14m244-14v14" fill="none" stroke="#2454a6" stroke-width="3"/><circle cx="241" cy="32" r="7" fill="#2454a6"/><circle cx="208" cy="64" r="7" fill="#11796c"/></svg>'
     if slug == 'training':
         return '<svg viewBox="0 0 390 100" aria-hidden="true">' + ''.join(f'<rect x="{28+j*112}" y="{10+i*29}" width="100" height="20" rx="3" fill="{ "#0b9286" if i==j else "#7497e5"}"/>' for i in range(3) for j in range(3)) + '</svg>'
     if slug == 'tasks':
@@ -1044,17 +1050,30 @@ def render():
     build_paper_figures(ROOT / 'assets' / 'diagrams' / 'paper')
     build_reference_figures(ROOT / 'assets' / 'diagrams' / 'reference')
     (ROOT / 'assets/favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#14213b"/><path d="M7 7h7v7H7zm11 0h7v7h-7zM7 18h7v7H7z" fill="#91afff"/><path d="M18 18h7v7h-7z" fill="#20c4bb"/></svg>', encoding='utf-8')
-    for i, item in enumerate(NOTES):
+    # A supplemental article uses the native shell, but is linked from the
+    # AI index and the two related articles rather than changing every sidebar.
+    statistics = make_statistics_note(section, table, callout)
+    training = next(item for item in NOTES if item['slug'] == 'training')
+    prml = next(item for item in NOTES if item['slug'] == 'prml')
+    home_notes = list(NOTES)
+    home_notes.insert(home_notes.index(training) + 1, statistics)
+    statistics_links = {
+        ('training', 'split'): '<p>같은 로트의 영상처럼 묶인 자료를 셀 때도 독립 단위가 중요합니다. <a href="statistics.html#sampling">웨이퍼 검사 통계: 표본·신뢰구간과 평균 검정 →</a></p>',
+        ('prml', 'ch1'): '<p>검사 평균의 차이와 불확실성을 빈도주의 관점에서도 비교해 보세요. <a href="statistics.html#sampling">웨이퍼 검사 통계 →</a></p>',
+    }
+    for i, item in enumerate([*NOTES, statistics]):
         toc = '<aside class="toc" aria-label="이 페이지 목차"><p>이 페이지에서</p>' + ''.join(f'<a href="#{anchor}">{title}</a>' for anchor,title,_ in item['sections']) + '<a href="#sources">출처와 더 확인할 자료</a></aside>'
         body = f'<header><p class="eyebrow">{item["label"]}</p><h1>{item["title"]}</h1><p class="lead">{item["subtitle"]}</p><div class="meta"><span class="tag">{item["group"]}</span><span class="tag">예상 학습 {item["minutes"]}분</span><span class="tag">수치 예시 · 직접 그린 도식</span></div></header>'
         body += ''.join(
             f'<section class="article-section" id="{anchor}"><h2>{title}</h2>'
-            f'{content}{section_paper_figures(item["slug"], anchor)}{section_reference_figures(item["slug"], anchor)}{section_visuals(item["slug"], anchor)}</section>'
+            f'{content}{statistics_links.get((item["slug"], anchor), "")}{section_paper_figures(item["slug"], anchor)}{section_reference_figures(item["slug"], anchor)}{section_visuals(item["slug"], anchor)}</section>'
             for anchor, title, content in item['sections']
         )
         body += '<section class="article-section" id="sources"><h2>출처와 더 확인할 자료</h2><p class="small">본문은 이해를 위한 한국어 해설입니다. 도식은 직접 재구성했으며, 가상 수치와 단순화한 구조는 해당 위치에 표시했습니다.</p><ol class="references">' + ''.join(f'<li><a href="{url}" target="_blank" rel="noopener noreferrer">{title} ↗</a><small>{description}</small></li>' for title,url,description in item['sources']) + '</ol></section>'
         prev = NOTES[i-1] if i else None
         nex = NOTES[i+1] if i+1 < len(NOTES) else None
+        if item is statistics:
+            prev, nex = training, prml
         body = annotate_first_terms(body, item["slug"])
         body += '<nav class="pager" aria-label="이전 다음 자료">' + (f'<a href="{prev["slug"]}.html">← {prev["title"].split(":")[0]}</a>' if prev else '<a href="../index.html">← 전체 자료</a>') + (f'<a href="{nex["slug"]}.html">{nex["title"].split(":")[0]} →</a>' if nex else '<a href="../index.html">전체 자료 →</a>') + '</nav><footer class="footer">Vision AI Notes · 개인 학습 자료 · 최초 작성 2026.09.22</footer>'
         html = page(item['title'], item['subtitle'], item['slug'], body, '../', toc)
@@ -1115,22 +1134,22 @@ def render():
         'dot-product': 'Dot Product', 'function': 'Function',
         'pixels': '이미지와 텐서', 'cnn': 'CNN · ResNet',
         'vit': 'Transformer · ViT', 'tasks': '분류 · 탐지 · 분할 · U-Net',
-        'training': '학습과 평가', 'patchcore': '이상 탐지 · PatchCore',
+        'training': '학습과 평가', 'statistics': '웨이퍼 검사 통계', 'patchcore': '이상 탐지 · PatchCore',
         'cs231n': 'CS231n 전체 정리', 'prml': 'PRML 전체 정리',
     }
     for topic, label in TOPIC_LABELS.items():
         home += f'<section class="contents-section"><h2><a href="index.html?topic={topic}">{label}</a></h2><ol class="contents-list">'
-        for item in NOTES:
+        for item in home_notes:
             if topic_for(item['slug']) == topic:
                 home += f'<li><a href="notes/{item["slug"]}.html">{short_names[item["slug"]]}</a></li>'
         home += '</ol></section>'
     home += '</nav>'
     for topic, label in TOPIC_LABELS.items():
         home += f'<div data-topic-panel="{topic}" hidden>'
-        groups = list(dict.fromkeys(item['group'] for item in NOTES if topic_for(item['slug']) == topic))
+        groups = list(dict.fromkeys(item['group'] for item in home_notes if topic_for(item['slug']) == topic))
         for group in groups:
             home += f'<div class="section-label"><h2>{group}</h2><span>{summaries[group]}</span></div><div class="note-grid">'
-            for item in NOTES:
+            for item in home_notes:
                 if item['group'] != group or topic_for(item['slug']) != topic:
                     continue
                 home += f'<a class="note-card" href="notes/{item["slug"]}.html"><div class="mini-viz">{miniature(item["slug"])}</div><div class="card-body"><div class="card-meta"><span>{item["label"]}</span><span>약 {item["minutes"]}분</span></div><h3>{item["title"]}</h3><p>{item["subtitle"]}</p></div></a>'
@@ -1140,7 +1159,7 @@ def render():
         home += '</div>'
     home += '<footer class="footer">Study Notes · AI · Vision AI · 설명용 수치 및 고정 필터는 실제 학습 결과와 구분합니다.</footer>'
     (ROOT / 'index.html').write_text(page('학습 노트', 'AI와 Vision AI 분야별 한국어 학습 자료.', 'home', home), encoding='utf-8')
-    print(f'Built {len(NOTES) + 1} HTML pages.')
+    print(f'Built {len(home_notes) + 1} HTML pages.')
 
 
 if __name__ == '__main__':
