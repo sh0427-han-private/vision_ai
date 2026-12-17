@@ -822,14 +822,14 @@ def section_paper_figures(slug, anchor):
     if not names:
         return ""
     figures = []
-    for index, name in enumerate(names, start=1):
+    for name in names:
         title, subtitle = PAPER_FIGURE_META[name]
         figures.append(
             '<figure class="paper-figure">'
             f'<img src="../assets/diagrams/paper/{escape(name)}" '
             f'alt="{escape(title)}" loading="lazy" decoding="async">'
-            f'<figcaption><strong>Figure {index}.</strong> '
-            f'{escape(title)} — {escape(subtitle)} ''<span class="figure-note">설명용 재구성 도식이며 실제 실험 측정값이 아닙니다.</span>''</figcaption></figure>'
+            f'<figcaption><strong>{escape(title)}</strong> — '
+            f'{escape(subtitle)} ''<span class="figure-note">설명용 재구성 도식이며 실제 실험 측정값이 아닙니다.</span>''</figcaption></figure>'
         )
     return '<div class="paper-visuals">' + ''.join(figures) + '</div>'
 
