@@ -7,6 +7,7 @@ from cnn_vit_study_path import apply_study_paths
 from reference_notes import register_reference_notes
 from statistics_note import make_statistics_note
 from classical_models_note import make_classical_models_note
+from training_reading import add_training_reading
 from foundations_note import register_foundation_notes, extend_p4_notes
 from pixels_rgb_lab import rgb_study_lab
 from extra_diagrams import build_extra_diagrams, EXTRA_DIAGRAM_META
@@ -946,6 +947,7 @@ section('limits', '정상과 다르다고 반드시 불량은 아니다', '''<p>
 
 
 
+add_training_reading(next(item for item in NOTES if item['slug'] == 'training'), section, table)
 register_reference_notes(
     note=note,
     section=section,
