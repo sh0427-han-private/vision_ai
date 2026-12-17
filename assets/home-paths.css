@@ -1,0 +1,37 @@
+/* Landing-only paths; existing AI / Vision AI catalogs use their own layout. */
+.learning-paths { margin-bottom:32px; }
+.learning-paths header h2 { margin:0 0 5px; }
+.learning-paths header p { margin:0 0 16px; color:var(--muted); font-size:.91rem; }
+.learning-path-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.path-card { --route:#2256a1; --route-soft:#edf3ff; padding:13px 13px 11px; color:var(--ink);
+  border:1px solid var(--line); border-top:3px solid var(--route); border-radius:8px; background:var(--paper); min-width:0; }
+.path-card[data-learning-path=inspection] { --route:#176f68; --route-soft:#e9f6f2; }
+.path-card[data-learning-path=evidence] { --route:#815018; --route-soft:#fff5e6; }
+.path-card h3 { margin:0 0 3px; color:var(--route); font-size:1.12rem; line-height:1.35; }
+.path-card p { min-height:2.9em; margin:0 0 6px; color:var(--muted); font-size:.86rem; line-height:1.5; word-break:keep-all; }
+.path-steps,.path-extras { margin:0; padding:0; list-style:none; }
+.path-steps li,.path-extras li { margin:0; }
+.path-steps li+li { border-top:1px solid var(--line); }
+.path-steps a { display:flex; align-items:center; gap:8px; min-height:41px; padding:4px 2px; color:var(--ink); font-size:.83rem;
+  font-weight:700; line-height:1.35; text-decoration:none; overflow-wrap:anywhere; }
+.path-steps a:hover,.path-extras a:hover { color:var(--route); text-decoration:underline; }
+.path-step-number { display:grid; place-items:center; width:24px; height:24px; flex:none; border-radius:50%;
+  color:var(--route); background:var(--route-soft); font-size:.79rem; font-weight:800; }
+.path-extras { display:grid; gap:2px; border-top:1px solid var(--line); padding-top:5px; }
+.path-extras a { display:inline-flex; align-items:center; min-height:28px; color:var(--route); font-size:.8rem;
+  text-decoration:none; font-weight:625; }
+.existing-catalog-heading { margin-bottom:11px; }
+@media (max-width:940px) and (min-width:801px) {
+  .learning-path-grid { grid-template-columns:1fr; }
+}
+@media (max-width:760px) {
+  .layout.home .home-intro { padding-bottom:8px; margin-bottom:18px; }
+  .layout.home .home-intro .eyebrow { margin-bottom:10px; }
+  .layout.home .home-intro h1 { margin-bottom:14px; }
+  .layout.home .home-intro .lead { margin-bottom:5px; }
+  .learning-paths header p { margin-bottom:13px; }
+  .learning-path-grid { grid-template-columns:1fr; gap:10px; }
+  .path-card { padding:13px 12px 9px; }
+  .path-card p { min-height:0; }
+  .path-steps a,.path-extras a { min-height:44px; }
+}

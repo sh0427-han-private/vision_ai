@@ -8,6 +8,7 @@ from reference_notes import register_reference_notes
 from statistics_note import make_statistics_note
 from classical_models_note import make_classical_models_note
 from training_reading import add_training_reading
+from home_paths import learning_paths
 from foundations_note import register_foundation_notes, extend_p4_notes
 from pixels_rgb_lab import rgb_study_lab
 from extra_diagrams import build_extra_diagrams, EXTRA_DIAGRAM_META
@@ -821,14 +822,14 @@ def section_paper_figures(slug, anchor):
     if not names:
         return ""
     figures = []
-    for index, name in enumerate(names, start=1):
+    for name in names:
         title, subtitle = PAPER_FIGURE_META[name]
         figures.append(
             '<figure class="paper-figure">'
             f'<img src="../assets/diagrams/paper/{escape(name)}" '
             f'alt="{escape(title)}" loading="lazy" decoding="async">'
-            f'<figcaption><strong>Figure {index}.</strong> '
-            f'{escape(title)} — {escape(subtitle)} ''<span class="figure-note">설명용 재구성 도식이며 실제 실험 측정값이 아닙니다.</span>''</figcaption></figure>'
+            f'<figcaption><strong>{escape(title)}</strong> — '
+            f'{escape(subtitle)} ''<span class="figure-note">설명용 재구성 도식이며 실제 실험 측정값이 아닙니다.</span>''</figcaption></figure>'
         )
     return '<div class="paper-visuals">' + ''.join(figures) + '</div>'
 
@@ -1049,8 +1050,9 @@ def page(title, description, current, body, prefix=''):
     site_js_version = '20261217-chapter-nav-pixel-contrast' if current == 'pixels' else '20261217-chapter-nav'
     model_assets = (f'<link rel="stylesheet" href="{prefix}assets/model-openings.css">'
                     if current in ('cnn', 'vit') else '')
+    home_assets = f'<link rel="stylesheet" href="{prefix}assets/home-paths.css">' if current == 'home' else ''
     return f'''<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(description)}"><meta name="theme-color" content="#14213b"><title>{escape(title)} · Vision AI Notes</title><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/site.css?v=20261217-chapter-nav"><script src="{prefix}assets/site.js?v={site_js_version}" defer></script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>{rgb_assets}{vit_assets}{app_reading_assets}{model_assets}</head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(description)}"><meta name="theme-color" content="#14213b"><title>{escape(title)} · Vision AI Notes</title><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/site.css?v=20261217-chapter-nav"><script src="{prefix}assets/site.js?v={site_js_version}" defer></script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>{rgb_assets}{vit_assets}{app_reading_assets}{model_assets}{home_assets}</head>
 <body data-page="{current}"><a class="skip" href="#main">본문으로 이동</a><div class="sidebar-backdrop" data-sidebar-backdrop hidden></div><aside id="sidebar" class="sidebar"><button type="button" class="sidebar-close" data-sidebar-close aria-label="사이트 목차 닫기">닫기</button><a class="brand" href="{prefix}index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Study Notes</a><p class="sub">이해하고, 연결하고, 쌓아가기.</p><nav aria-label="학습 주제">{nav(current, prefix)}</nav><div class="sidebar-foot">Personal study notebook<br><a href="https://github.com/sh0427-han-private/vision_ai">GitHub 저장소 ↗</a></div></aside><div class="shell"><header class="topbar"><button class="menu" type="button" aria-label="사이트 목차 열기" aria-controls="sidebar" aria-expanded="false">사이트 목차</button>{topic_tabs(current, prefix)}<a href="{prefix}index.html">전체 목차</a></header><div class="layout{' home' if current == 'home' else ''}"><main id="main" tabindex="-1">{body}</main></div></div></body></html>'''
 
 
@@ -1166,7 +1168,9 @@ def render():
         'Anomaly Detection': 'normal feature · memory bank · PatchCore',
         '종합 이론': '강의 · 교과서의 개념 연결',
     }
-    home += '<nav class="contents-grid" data-topic-panel="overview" aria-label="전체 학습 자료 목차">'
+    home += '<div data-topic-panel="overview">' + learning_paths()
+    home += '<h2 class="existing-catalog-heading">분야별 자료</h2>'
+    home += '<nav class="contents-grid" aria-label="전체 학습 자료 목차">'
     short_names = {
         'scalar': 'Scalar', 'vector': 'Vector', 'matrix': 'Matrix',
         'tensor': 'Tensor', 'shape': 'Shape · Axis',
@@ -1183,7 +1187,7 @@ def render():
             if topic_for(item['slug']) == topic:
                 home += f'<li><a href="notes/{item["slug"]}.html">{short_names[item["slug"]]}</a></li>'
         home += '</ol></section>'
-    home += '</nav>'
+    home += '</nav></div>'
     for topic, label in TOPIC_LABELS.items():
         home += f'<div data-topic-panel="{topic}" hidden>'
         groups = list(dict.fromkeys(item['group'] for item in home_notes if topic_for(item['slug']) == topic))
