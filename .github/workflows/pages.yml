@@ -22,6 +22,7 @@ jobs:
           node --test scripts/test_patchcore_math.cjs
           node --test scripts/test_pca_lab.cjs
           node --test scripts/test_vit_attention_math.cjs
+          node --test scripts/test_classical_models.mjs
           python3 -m unittest discover -s scripts -p 'test*.py' -v
 
   deploy:
