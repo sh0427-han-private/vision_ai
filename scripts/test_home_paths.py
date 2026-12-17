@@ -23,6 +23,8 @@ class HomePathsTest(unittest.TestCase):
     def test_ordered_home_routes_above_the_existing_topic_catalog(self):
         home = (ROOT / 'index.html').read_text(encoding='utf-8')
         self.assertEqual(home.count('id="learning-paths"'), 1)
+        for topic in ('overview', 'ai', 'vision'):
+            self.assertEqual(home.count(f'data-topic-panel="{topic}"'), 1)
         self.assertLess(home.index('id="learning-paths"'), home.index('class="contents-grid"'))
         self.assertIn('assets/home-paths.css', home)
         self.assertIn('data-topic-tab="ai"', home)

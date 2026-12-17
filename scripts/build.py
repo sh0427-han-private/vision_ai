@@ -1168,9 +1168,9 @@ def render():
         'Anomaly Detection': 'normal feature · memory bank · PatchCore',
         '종합 이론': '강의 · 교과서의 개념 연결',
     }
-    home += learning_paths()
-    home += '<h2 class="existing-catalog-heading" data-topic-panel="overview">분야별 자료</h2>'
-    home += '<nav class="contents-grid" data-topic-panel="overview" aria-label="전체 학습 자료 목차">'
+    home += '<div data-topic-panel="overview">' + learning_paths()
+    home += '<h2 class="existing-catalog-heading">분야별 자료</h2>'
+    home += '<nav class="contents-grid" aria-label="전체 학습 자료 목차">'
     short_names = {
         'scalar': 'Scalar', 'vector': 'Vector', 'matrix': 'Matrix',
         'tensor': 'Tensor', 'shape': 'Shape · Axis',
@@ -1187,7 +1187,7 @@ def render():
             if topic_for(item['slug']) == topic:
                 home += f'<li><a href="notes/{item["slug"]}.html">{short_names[item["slug"]]}</a></li>'
         home += '</ol></section>'
-    home += '</nav>'
+    home += '</nav></div>'
     for topic, label in TOPIC_LABELS.items():
         home += f'<div data-topic-panel="{topic}" hidden>'
         groups = list(dict.fromkeys(item['group'] for item in home_notes if topic_for(item['slug']) == topic))

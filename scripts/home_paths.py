@@ -24,7 +24,7 @@ PATHS = (
 
 def learning_paths():
     section = [
-        '<section id="learning-paths" data-topic-panel="overview" aria-labelledby="paths-heading" class="learning-paths">',
+        '<section id="learning-paths" aria-labelledby="paths-heading" class="learning-paths">',
         '<header><h2 id="paths-heading">어디서 시작할까요?</h2>',
         '<p>지금 풀고 싶은 질문에 맞춰 세 곳만 순서대로 읽어 보세요.</p></header>',
         '<div class="learning-path-grid">',
