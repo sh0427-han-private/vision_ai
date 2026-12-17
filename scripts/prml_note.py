@@ -1,9 +1,5 @@
 """PRML textbook-map note for the Vision AI study site."""
 
-from pca_lab import pca_lab
-from pca_plane import pca_plane
-
-
 def register_prml(
     note,
     section,
@@ -121,8 +117,9 @@ def register_prml(
                     "→ posterior Beta(a+m, b+l)"
                 )
                 + """
-<p>Gaussian에서는 평균 벡터와 covariance가 핵심입니다. covariance는 feature들이
-독립인지, 함께 변하는지를 표현합니다. 고차원 이미지에서 full covariance를 직접
+<p>Gaussian에서는 평균 벡터와 covariance가 핵심입니다. 공분산은 특징이 선형으로
+함께 변하는 정도입니다. 일반 데이터에서 공분산이 0이라고 독립인 것은 아닙니다.
+결합 가우시안에서는 비상관이면 독립입니다. 고차원 이미지에서 full covariance를 직접
 추정하면 파라미터 수가 급증하므로 구조적 가정이나 차원 축소가 필요해집니다.</p>
 """,
             ),
@@ -344,8 +341,6 @@ sample하고 weight <code>p(x)/q(x)</code>를 사용합니다. q가 중요한 �
 <p>PCA는 가장 큰 분산 방향을 찾는 관점과 reconstruction error를 최소화하는 관점이
 같은 해로 이어집니다.</p>
 """
-                + pca_plane()
-                + pca_lab()
                 + """<p>Probabilistic PCA(PPCA)는 PCA를 Gaussian latent-variable model로 표현해 likelihood와 EM, Bayesian 확장으로 연결합니다.</p>"""
                 + equation(
                     "PPCA 생성 모델:\n"

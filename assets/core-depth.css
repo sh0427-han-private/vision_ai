@@ -1,0 +1,33 @@
+.core-depth-easy{margin-block:1rem 1.2rem;padding:1rem 1.08rem .7rem;border:1px solid #d2e0ee;border-left:3px solid #4784ad;border-radius:9px;background:#f6faff}
+.core-depth-easy .core-depth-tag{display:inline-block;margin:0 0 .28rem;color:#194f70;font-size:.76rem;font-weight:850;letter-spacing:.018em}
+.core-depth-easy h3{margin:0 0 .5em;color:#153956;font-size:clamp(1.02rem,2vw,1.22rem);line-height:1.4}
+.core-depth-easy>p{margin:.55em 0;color:#26435b;line-height:1.66}
+.core-depth-illustration{margin:1em 0;padding:.85em 1em;max-width:640px;border-color:#cdddeb;background:#fff}
+.core-depth-illustration svg{width:100%;height:auto;display:block;font-family:system-ui,'Malgun Gothic',sans-serif}
+.core-depth-illustration figcaption{margin-top:.45em;padding-top:.5em;color:#47627a;font-size:.86rem}
+.core-depth-detail{margin:1.05rem 0;border-color:#cfdeee}
+.core-depth-detail>summary{color:#204b78;overflow-wrap:break-word}
+.core-depth-detail>summary:focus-visible{outline:2px solid #9452a0;outline-offset:4px}
+@media(max-width:560px){
+ .core-depth-easy{padding:.68em .64em}
+ .core-depth-illustration{padding:.54em .43em}
+ .core-depth-illustration figcaption{font-size:.79rem;line-height:1.55}
+ .core-depth-detail{padding:.7em .65em}
+}
+
+/* These two openings show a teaching picture without changing the site shell. */
+body:is([data-page="prml"],[data-page="patchcore"]) .layout{padding-top:clamp(1.1rem,2.5vw,1.95rem)}
+body:is([data-page="prml"],[data-page="patchcore"]) main>header .eyebrow{margin:0 0 .44rem}
+body:is([data-page="prml"],[data-page="patchcore"]) main>header h1{margin:0 0 .44rem;font-size:clamp(1.52rem,3.35vw,2.6rem);line-height:1.21}
+body:is([data-page="prml"],[data-page="patchcore"]) main>header .lead{margin:.24rem 0 .5rem;font-size:1rem;line-height:1.54}
+body:is([data-page="prml"],[data-page="patchcore"]) main>header .meta{margin:.65rem 0 .76rem;gap:.32rem .45rem}
+body:is([data-page="prml"],[data-page="patchcore"]) main>#chapter-jumps{margin-block:.62rem .85rem}
+body:is([data-page="prml"],[data-page="patchcore"]) :is(#map,#problem){padding-top:.87rem;margin-top:.9rem}
+body:is([data-page="prml"],[data-page="patchcore"]) :is(#map,#problem)>h2{margin:0 0 .54rem;font-size:clamp(1.22rem,2.28vw,1.75rem);line-height:1.35}
+body:is([data-page="prml"],[data-page="patchcore"]) :is(#map,#problem)>.core-depth-easy{margin-top:.63rem}
+@media(max-width:375px){
+ body:is([data-page="prml"],[data-page="patchcore"]) main>header .meta{margin-block:.46rem}
+ body:is([data-page="prml"],[data-page="patchcore"]) main>#chapter-jumps{margin-block:.44rem .61rem}
+ body:is([data-page="prml"],[data-page="patchcore"]) :is(#map,#problem){padding-top:.62rem;margin-top:.69rem}
+ body:is([data-page="prml"],[data-page="patchcore"]) :is(#map,#problem) .core-depth-illustration{margin-top:.72em}
+}
