@@ -91,7 +91,7 @@ def patchcore_easy(anchor):
     examples={
         "problem": (
             "낯선 자국은 모두 불량일까요?",
-            '<p>정상 사진은 많은데 찍힘 사진은 드물다고 해 봅시다. PatchCore는 <strong>정상에서 본 특징과 얼마나 다른지</strong>를 묻습니다. 조명이 만든 반사도 낯설면 후보가 될 수 있습니다.</p>',
+            '<p>PatchCore는 <strong>정상에서 본 특징과 얼마나 다른지</strong> 봅니다. 낯선 자국이 모두 불량은 아닙니다.</p>',
             _defect_cases,
             '<p><a href="#score">한 칸의 실제 예시 거리 보기 →</a></p>',
             "정상 데이터만으로 학습한다는 뜻",

@@ -14,3 +14,20 @@
  .core-depth-illustration figcaption{font-size:.79rem;line-height:1.55}
  .core-depth-detail{padding:.7em .65em}
 }
+
+/* These two openings show a teaching picture without changing the site shell. */
+body:is([data-page="prml"],[data-page="patchcore"]) .layout{padding-top:clamp(1.1rem,2.5vw,1.95rem)}
+body:is([data-page="prml"],[data-page="patchcore"]) main>header .eyebrow{margin:0 0 .44rem}
+body:is([data-page="prml"],[data-page="patchcore"]) main>header h1{margin:0 0 .44rem;font-size:clamp(1.52rem,3.35vw,2.6rem);line-height:1.21}
+body:is([data-page="prml"],[data-page="patchcore"]) main>header .lead{margin:.24rem 0 .5rem;font-size:1rem;line-height:1.54}
+body:is([data-page="prml"],[data-page="patchcore"]) main>header .meta{margin:.65rem 0 .76rem;gap:.32rem .45rem}
+body:is([data-page="prml"],[data-page="patchcore"]) main>#chapter-jumps{margin-block:.62rem .85rem}
+body:is([data-page="prml"],[data-page="patchcore"]) :is(#map,#problem){padding-top:.87rem;margin-top:.9rem}
+body:is([data-page="prml"],[data-page="patchcore"]) :is(#map,#problem)>h2{margin:0 0 .54rem;font-size:clamp(1.22rem,2.28vw,1.75rem);line-height:1.35}
+body:is([data-page="prml"],[data-page="patchcore"]) :is(#map,#problem)>.core-depth-easy{margin-top:.63rem}
+@media(max-width:375px){
+ body:is([data-page="prml"],[data-page="patchcore"]) main>header .meta{margin-block:.46rem}
+ body:is([data-page="prml"],[data-page="patchcore"]) main>#chapter-jumps{margin-block:.44rem .61rem}
+ body:is([data-page="prml"],[data-page="patchcore"]) :is(#map,#problem){padding-top:.62rem;margin-top:.69rem}
+ body:is([data-page="prml"],[data-page="patchcore"]) :is(#map,#problem) .core-depth-illustration{margin-top:.72em}
+}

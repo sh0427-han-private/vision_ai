@@ -6,7 +6,7 @@ from prml_depth_figures import bayes, beta, classify, curves, graphical_model, k
 def prml_easy(anchor):
     entries={
         "map":("사진을 보고 왜 세 질문을 나눌까요?",
-            '<p>웨이퍼 사진에서 밝은 무늬가 보입니다. 먼저 <strong>무엇을 관측했는지</strong> 정하고, 어떤 모델로 설명할지 선택하고, 보이지 않는 원인과 불확실성을 추론합니다.</p>',
+            '<p><strong>보이는 것, 예측, 숨은 원인</strong>을 나눠 보면 검사 결과를 읽기 쉬워집니다.</p>',
             lambda:blocks("prml-reading",[("무엇을 봤나","확률·분포 · 1–2장"),("어떻게 맞추나","예측·특징 · 3–7장"),("무엇이 숨었나","원인·시간 · 8–14장")],
                 "세 질문으로 먼저 훑고, 각 장의 자세히 보기에서 식과 원리로 돌아옵니다."),
             '<p><a href="#ch1">경보를 읽는 확률</a> · <a href="#ch9">보이지 않는 상태</a> · <a href="#ch12">PCA를 3D로 보기</a> · <a href="#ch13">같은 개수의 다른 순서</a></p>',

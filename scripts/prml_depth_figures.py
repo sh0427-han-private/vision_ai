@@ -107,14 +107,15 @@ def curves(mixture):
         coords=" ".join(f"{x:.2f},{y:.2f}" for x,y in vals)
         return f'<polyline points="{coords}" fill="none" stroke="{color}" stroke-width="2.2" stroke-dasharray="{dash}"/>'
     art=line(27,110,336,110)+path(both,INK)
+    scale_note=' 세로는 모양을 비교하기 위한 비례 높이이며, 수치 눈금은 생략했습니다.'
     if mixture:
         art+=path(b1,BLUE,'4 3')+path(b2,ORANGE,'4 3')
         art+=text(76,33,"후보 A",BLUE,13)+text(277,33,"후보 B",ORANGE,13)
         return figure("prml-mixture","두 성분의 가중 밀도를 더한 두 봉우리 분포",
-            "점선은 가상의 두 성분을 각각 가중한 모양이고 실선은 그 합입니다. 어떤 상태가 실제 원인인지는 확정하지 않습니다.",art,122)
+            ("점선은 가상의 두 성분을 각각 가중한 모양이고 실선은 그 합입니다. 어느 상태가 실제 원인인지는 확정하지 않습니다."+scale_note),art,122)
     art+=path(simple,GREEN,'5 3')+text(91,17,"단순 근사",GREEN,13)+text(252,35,"놓친 봉우리",size=13)
     return figure("prml-approx","두 봉우리의 예시 분포와 한 봉우리에만 주로 맞춘 단순 근사",
-        "모양을 비교하는 개념도이며, 점선은 실제 최적화 결과가 아닙니다. 담을 수 있는 모양이 제한되면 중요한 봉우리를 빼놓을 수 있습니다.",art,122)
+        ("모양을 비교하는 개념도이며, 점선은 실제 최적화 결과가 아닙니다. 담을 수 있는 모양이 제한되면 중요한 봉우리를 빼놓을 수 있습니다."+scale_note),art,122)
 
 
 def sampling():

@@ -115,6 +115,15 @@ if (brightness) {
   const canvas = document.querySelector('#pixel-canvas');
   const context = canvas.getContext('2d');
   const grid = document.querySelector('#pixel-matrix');
+  function matrix_ink(value) {
+    // Grayscale has the same relative luminance in all three sRGB channels.
+    // Compare black and white using the WCAG text contrast formula.
+    const shade = value / 255;
+    const luminance = shade <= 0.04045 ? shade / 12.92 : ((shade + 0.055) / 1.055) ** 2.4;
+    const black_ratio = (luminance + 0.05) / 0.05;
+    const white_ratio = 1.05 / (luminance + 0.05);
+    return black_ratio >= white_ratio ? '#000' : '#fff';
+  }
   function render_pixels() {
     const gain = Number(brightness.value) / 100;
     grid.replaceChildren();
@@ -128,7 +137,7 @@ if (brightness) {
         const cell = document.createElement('span');
         cell.textContent = value;
         cell.style.background = context.fillStyle;
-        cell.style.color = value > 145 ? '#15213a' : '#fff';
+        cell.style.color = matrix_ink(value);
         grid.append(cell);
       }
     }

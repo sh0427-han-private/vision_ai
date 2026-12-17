@@ -13,6 +13,7 @@ from paper_figures import build_paper_figures, PAPER_FIGURE_META
 from reference_figures import build_reference_figures, REFERENCE_FIGURE_META, REFERENCE_VISUALS
 from core_depth import render_core_depth
 from vit_attention_lab import vit_attention_lab
+from vision_applications_reading import use_easy_openings
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -573,9 +574,6 @@ def asset_figure(filename, alt, caption):
 
 
 CH01_APPLE = "../assets/diagrams/illustrations/ch01/apple-real.webp"
-CH01_APPLE_R = "../assets/diagrams/illustrations/ch01/apple-r.webp"
-CH01_APPLE_G = "../assets/diagrams/illustrations/ch01/apple-g.webp"
-CH01_APPLE_B = "../assets/diagrams/illustrations/ch01/apple-b.webp"
 
 CH01_PIXEL_GRID = [
     [(199,34,24),(183,5,7),(177,4,6),(170,5,4),(177,8,11),(178,29,21),(187,28,23),(180,25,20)],
@@ -608,42 +606,54 @@ def chapter01_image_to_pixels():
         '<span class="photo-region-marker" aria-hidden="true"></span>'
         '</div>'
         '<div class="pixel-zoom-card">'
-        '<div class="pixel-zoom-head"><strong>사과 표면 일부를 8 × 8로 downsample</strong>'
-        '<span>각 칸은 RGB 값 하나를 가진 공간 위치</span></div>'
+        '<div class="pixel-zoom-head"><strong>사진을 칸으로 생각한 8 × 8 예시</strong>'
+        '<span>각 칸에는 빨강·초록·파랑 세 값이 들어갑니다</span></div>'
+        '<div class="pixel-sample-readout"><span>설명용으로 고른 칸</span><strong>[R,G,B] = [173, 9, 13]</strong></div>'
         f'<div class="chapter-pixel-grid">{"".join(cells)}</div>'
-        '<div class="pixel-sample-readout"><span>선택 cell</span><strong>[R,G,B] = [173, 9, 13]</strong></div>'
         '</div>'
         '</div>'
-        '<figcaption>실사형 생성 이미지를 사용한 강의용 예시입니다. JPEG/PNG 파일은 decode된 뒤 픽셀 배열이 되며, 오른쪽 격자는 사과 표면의 작은 영역을 8 × 8로 축소해 얻은 실제 RGB 값 예시입니다.</figcaption>'
+        '<figcaption>사과는 실사형 생성 이미지입니다. 옆의 8 × 8 격자는 픽셀을 설명하기 위한 예시 숫자이며 이 사진을 직접 자르고 검산한 값이 아닙니다.</figcaption>'
         '</figure>'
     )
 
 
 def chapter01_rgb_channels():
-    cards = [
-        ("Original RGB", CH01_APPLE, "rgb"),
-        ("R channel", CH01_APPLE_R, "r"),
-        ("G channel", CH01_APPLE_G, "g"),
-        ("B channel", CH01_APPLE_B, "b"),
-    ]
+    cards = [('원본 색', 'rgb'), ('빨강 R만', 'r'), ('초록 G만', 'g'), ('파랑 B만', 'b')]
+    filters = []
+    for i, key in enumerate('rgb'):
+        selector = ' '.join('1' if j == i else '0' for j in range(5))
+        matrix = f'{selector} {selector} {selector} 0 0 0 1 0'
+        filters.append(f'<filter id="ch01-apple-{key}" color-interpolation-filters="sRGB">'
+                       f'<feColorMatrix type="matrix" values="{matrix}"/></filter>')
     items = []
-    for title, src, kind in cards:
+    for title, kind in cards:
+        css = f' style="filter:url(#ch01-apple-{kind})"' if kind != 'rgb' else ''
         items.append(
             f'<div class="rgb-photo-card channel-{kind}">'
             f'<span class="rgb-channel-title">{title}</span>'
-            f'<img src="{src}" alt="{title}로 본 동일한 사과 이미지" loading="lazy" decoding="async">'
-            '</div>'
+            '<div style="position:relative">'
+            f'<img src="{CH01_APPLE}" alt="{title}로 본 동일한 사과 이미지" loading="lazy" decoding="async"{css}>'
+            '<span aria-hidden="true" style="position:absolute;left:53.5%;top:53.333%;width:10px;height:10px;'
+            'transform:translate(-50%,-50%);border:2px solid white;outline:1px solid #173b63;'
+            'border-radius:50%;pointer-events:none"></span></div></div>'
         )
     return (
         '<figure class="chapter-photo-figure">'
+        '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>'
+        + ''.join(filters) + '</defs></svg>'
         '<div class="rgb-photo-grid">' + "".join(items) + '</div>'
         '<div class="rgb-photo-readout">'
-        '<strong>같은 위치의 원본 pixel: [R,G,B] = [167, 4, 7]</strong>'
-        '<span>R/G/B channel 이미지는 같은 원본의 해당 channel 값만 grayscale intensity로 표시했습니다.</span>'
+        '<strong>원본 (x 428, y 320): RGB (163, 9, 6)</strong>'
+        '<span>같은 점을 R·G·B 한 값씩만 흑백 밝기로 표시하면 163 · 9 · 6입니다.</span>'
         '</div>'
-        '<figcaption>동일한 실사형 생성 사과 이미지를 실제 R·G·B channel 값으로 분리한 강의용 figure입니다. 채널은 직렬 단계가 아니라 같은 공간 좌표에 존재하는 병렬 값입니다.</figcaption>'
+        '<figcaption>세 채널 그림 모두 같은 실사형 생성 이미지에서 계산한 흑백 화면입니다. '
+        '왼쪽 위부터 센 원본의 같은 좌표에서 세 값을 읽습니다. 채널은 순서가 있는 처리 단계가 아닙니다.</figcaption>'
         '</figure>'
     )
+
+
+def chapter01_brightness_lab():
+    return '''<div class="lab"><div class="lab-heading"><h3>밝기와 픽셀 값</h3><span class="lab-badge">INTERACTIVE</span></div><div class="controls"><label for="brightness">밝기 배율 <output id="brightness-value">1.00</output></label><input id="brightness" type="range" min="30" max="180" value="100" step="5"></div><div class="lab-display"><canvas id="pixel-canvas" width="256" height="256" aria-label="밝기 변화에 따른 8 × 8 합성 패턴"></canvas><div id="pixel-matrix" class="matrix" style="grid-template-columns:repeat(8,1fr)" aria-label="동일한 합성 패턴의 픽셀 값"></div></div><p class="lab-note">표시값 = clip(round(원래 값 × gain), 0, 255). 실제 카메라의 노출·감마·white balance·노이즈를 모두 재현하는 물리 모델은 아닙니다.</p></div>'''
 
 
 def chapter01_resize_photo():
@@ -835,7 +845,9 @@ def section_reference_figures(slug, anchor):
             f'<figcaption><strong>{escape(title)}</strong> — '
             f'{escape(subtitle)} ''<span class="figure-note">개념 설명용 합성·재구성 figure입니다.</span>''</figcaption></figure>'
         )
-    return '<div class="paper-visuals reference-visuals">' + ''.join(figures) + '</div>'
+    hint = ('<p class="small">자세한 도식이 화면보다 넓으면 그림 안을 좌우로 밀어 보세요.</p>'
+            if slug in ('pixels', 'tasks') else '')
+    return hint + '<div class="paper-visuals reference-visuals">' + ''.join(figures) + '</div>'
 
 
 def box(x, y, width, title, sub='', kind='box'):
@@ -874,7 +886,7 @@ section('overview', '이미지 파일과 픽셀 배열은 같은 것이 아니�
 section('pixels', '한 픽셀에는 무엇이 들어 있을까?', table(['표현', '자료 구조 예시', '의미'], [('8-bit Grayscale 예시', '<code>[H, W]</code> · 값 0~255', '한 위치를 밝기 값 하나로 표현합니다. 이 예시에서는 0이 검정, 255가 흰색입니다.'), ('RGB', '<code>[H, W, 3]</code> · <code>[220, 60, 30]</code>', '같은 공간 위치에 R, G, B 세 채널 값이 있습니다.'), ('RGBA', '<code>[H, W, 4]</code>', 'RGB에 투명도 alpha 채널이 추가된 예입니다. 모델이 항상 3채널만 받는 것은 아닙니다.')]) + '''<p>RGB 이미지 한 장을 세 장의 2차원 평면으로 생각해도 됩니다. R plane, G plane, B plane은 <strong>같은 (y,x) 좌표</strong>를 공유하며, 한 픽셀의 색은 그 위치의 세 채널 값을 함께 읽어 결정됩니다.</p><p>여기서 0~255는 흔한 8-bit 표현의 예시입니다. 실제 파이프라인에서는 10/12/16-bit 센서 값, float 이미지, 다른 color space도 사용할 수 있습니다. 또한 저장된 RGB 숫자는 조명·노출·white balance·감마 같은 카메라 처리의 영향을 받은 값이지, 물체의 고정된 “진짜 색 숫자”가 아닙니다.</p>''' + chapter01_rgb_channels() + rgb_study_lab()),
 section('layout', 'HWC, CHW, NCHW는 무엇이 다른가?', table(['표기', '예시 shape', '어디서 자주 보나'], [('HWC', '<code>[224, 224, 3]</code>', 'NumPy/OpenCV 계열의 디코딩 배열에서 흔한 축 순서'), ('CHW', '<code>[3, 224, 224]</code>', 'Torchvision의 image Tensor에서 흔한 축 순서'), ('NCHW', '<code>[32, 3, 224, 224]</code>', 'PyTorch <code>Conv2d</code>에 batch를 포함해 넣는 대표 형태')]) + '''<p>H, W, C, N은 각각 height, width, channel, batch를 뜻합니다. 같은 이미지라도 <code>[H,W,C]</code>와 <code>[C,H,W]</code>는 숫자의 개수가 같지만 <strong>축의 의미와 순서가 다릅니다.</strong> 이 순서를 바꿀 때는 <code>reshape</code>가 아니라 <code>transpose</code> 또는 <code>permute</code>처럼 축 자체를 재배치하는 연산을 사용해야 합니다.</p><p>OpenCV의 기본 컬러 읽기 결과는 BGR 순서입니다. 따라서 shape가 <code>[H,W,3]</code>으로 맞더라도 RGB 모델에 그대로 넣으면 빨강과 파랑 채널의 의미가 바뀔 수 있습니다. <strong>shape, channel order, dtype, value range를 함께 확인</strong>해야 합니다.</p>''' + callout('1920 × 1080 표기의 함정', '영상 해상도는 보통 width × height로 말하지만, HWC 배열 shape는 [height, width, channel] 순서이므로 [1080, 1920, 3]이 됩니다.')),
 section('resize', 'Resize는 단순히 픽셀 수만 줄이지 않는다', '''<p>모델 입력 크기를 맞추기 위해 resize를 자주 사용하지만, resize는 원본 픽셀을 그대로 골라 담는 작업이 아니라 새 격자에 값을 <strong>resampling</strong>하는 과정입니다. 특히 1920 × 1080 같은 16:9 이미지를 224 × 224로 직접 늘이거나 줄이면 종횡비가 바뀌어 원이나 객체 모양이 찌그러질 수 있습니다.</p>''' + table(['방법', '장점', '주의점'], [('직접 224×224 resize', '구현이 단순하고 출력 shape가 바로 고정됨', '원본 종횡비가 다르면 geometry 왜곡 가능'), ('비율 유지 후 center/random crop', '형태 비율을 유지', '가장자리 객체나 작은 defect가 crop으로 사라질 수 있음'), ('비율 유지 후 padding/letterbox', '전체 장면을 유지', 'padding 영역이 추가되고 실제 유효 영역 비율이 달라짐')]) + '''<p>또한 강한 downsampling에서는 작은 패턴이 몇 픽셀로 줄거나 interpolation 과정에서 약해질 수 있습니다. 작은 defect가 중요한 산업 영상이라면 “모델이 받는 최종 크기에서 defect가 몇 픽셀로 남는가?”를 반드시 확인해야 합니다. 사전학습 모델을 사용할 때는 임의의 resize 규칙을 만들기보다 해당 weight가 제공하는 공식 transform을 먼저 확인하는 편이 안전합니다.</p>''' + chapter01_resize_photo()),
-section('illumination', '같은 대상이어도 픽셀 값은 달라진다', '''<p>컴퓨터는 “같은 물체”라는 의미를 직접 입력받지 않습니다. 조명 세기, 노출, 색온도, white balance, 감마, 센서 노이즈가 바뀌면 같은 구조도 다른 숫자 배열로 기록될 수 있습니다. 아래 실습은 이 현상 중 <strong>밝기 gain과 clipping만 단순화해서</strong> 보여 주는 합성 예시입니다.</p><div class="lab"><div class="lab-heading"><h3>밝기와 픽셀 값</h3><span class="lab-badge">INTERACTIVE</span></div><div class="controls"><label for="brightness">밝기 배율 <output id="brightness-value">1.00</output></label><input id="brightness" type="range" min="30" max="180" value="100" step="5"></div><div class="lab-display"><canvas id="pixel-canvas" width="256" height="256" aria-label="밝기 변화에 따른 8 × 8 합성 패턴"></canvas><div id="pixel-matrix" class="matrix" style="grid-template-columns:repeat(8,1fr)" aria-label="동일한 합성 패턴의 픽셀 값"></div></div><p class="lab-note">표시값 = clip(round(원래 값 × gain), 0, 255). 실제 카메라의 노출·감마·white balance·노이즈를 모두 재현하는 물리 모델은 아닙니다.</p></div><p>예를 들어 원래 값 170에 gain 1.8을 적용하면 306이지만 8-bit 범위에서는 255로 잘립니다. 이처럼 서로 다른 원래 값이 모두 255가 되면 <strong>saturation으로 정보가 손실</strong>됩니다. 모델의 조명 강건성을 이야기할 때는 단순 augmentation뿐 아니라 실제 촬영 조건과 train/test 입력 분포를 함께 봐야 합니다.</p>''' + chapter01_lighting_photo()),
+section('illumination', '같은 대상이어도 픽셀 값은 달라진다', '''<p>컴퓨터는 “같은 물체”라는 의미를 직접 입력받지 않습니다. 조명 세기, 노출, 색온도, white balance, 감마, 센서 노이즈가 바뀌면 같은 구조도 다른 숫자 배열로 기록될 수 있습니다. 아래 실습은 이 현상 중 <strong>밝기 gain과 clipping만 단순화해서</strong> 보여 주는 합성 예시입니다.</p>''' + chapter01_brightness_lab() + '''<p>예를 들어 원래 값 170에 gain 1.8을 적용하면 306이지만 8-bit 범위에서는 255로 잘립니다. 이처럼 서로 다른 원래 값이 모두 255가 되면 <strong>saturation으로 정보가 손실</strong>됩니다. 모델의 조명 강건성을 이야기할 때는 단순 augmentation뿐 아니라 실제 촬영 조건과 train/test 입력 분포를 함께 봐야 합니다.</p>''' + chapter01_lighting_photo()),
 section('normalization', 'dtype, scaling, normalization을 따로 확인하기', '''<p><code>uint8 → float32</code>는 자료형 변환이고, 255로 나누어 0~255를 0~1 범위로 바꾸는 것은 <strong>scaling</strong>입니다. 그 다음 채널별 평균과 표준편차를 이용해 값을 바꾸는 과정은 Torchvision에서 <strong>Normalize</strong>라고 부릅니다. 세 단계는 목적이 다르므로 “정규화했다”라는 한 문장으로 뭉뚱그리면 전처리 오류를 찾기 어렵습니다.</p>''' + equation('x_scaled = x_uint8 / 255\nx_normalized = (x_scaled − mean) / std') + '''<p>가상의 한 채널에서 픽셀 값이 128, mean이 0.5, std가 0.25라면 <code>128/255 ≈ 0.50196</code>이고, 이후 <code>(0.50196 − 0.5)/0.25 ≈ 0.00784</code>가 됩니다. normalization 이후 값은 0~1 범위를 벗어나거나 음수가 될 수 있으며, 이것은 오류가 아닙니다.</p><p>실제 RGB에서는 보통 채널마다 <code>mean[c]</code>, <code>std[c]</code>를 따로 사용합니다. 특히 사전학습 weight를 사용할 때는 resize/crop, dtype, scaling, normalization까지 포함한 공식 preprocessing transform을 그대로 확인해야 합니다.</p>''' + callout('모델 입력은 하나의 계약', '입력 크기 · axis order · channel order · dtype · value range · normalization이 모두 맞아야 합니다. 학습과 추론에서 이 계약이 달라지면 shape가 같아도 성능이 크게 흔들릴 수 있습니다.')),
 section('check', '스스로 설명해 보기', '''<details><summary>JPEG 파일을 읽기 전부터 [H,W,3] 배열이라고 말해도 될까?</summary><p>아닙니다. JPEG/PNG는 인코딩된 파일 형식이고, decoder가 해석한 뒤 픽셀 배열을 얻습니다.</p></details><details><summary>224 × 224 RGB 이미지의 값은 왜 50,176개가 아니라 150,528개일까?</summary><p>224 × 224 = 50,176은 공간 위치의 수입니다. 각 위치에 RGB 세 채널 값이 있으므로 50,176 × 3 = 150,528개입니다.</p></details><details><summary>[H,W,C]를 [C,H,W]로 바꿀 때 reshape를 쓰면 왜 위험할까?</summary><p>reshape는 저장된 숫자를 새 shape로 다시 해석할 뿐 축의 의미를 올바르게 교환하지 않습니다. transpose/permute처럼 axis를 명시적으로 재배치해야 합니다.</p></details><details><summary>1920 × 1080을 224 × 224로 바로 resize하면 항상 괜찮을까?</summary><p>아닙니다. 종횡비가 바뀌면 geometry가 왜곡될 수 있고, 강한 downsampling에서는 작은 패턴이 사라질 수 있습니다. 모델의 공식 transform과 task 특성을 기준으로 crop/pad/resize 전략을 선택해야 합니다.</p></details><details><summary>배치 크기를 16에서 32로 바꾸면 모델 파라미터 수도 두 배가 될까?</summary><p>아닙니다. 파라미터 수는 그대로이고, 한 번에 처리하는 입력과 중간 activation 양이 늘어 일반적으로 메모리 사용량이 증가합니다.</p></details>''')
 ], [('Torchvision · Getting started with transforms v2', 'https://docs.pytorch.org/vision/main/auto_examples/transforms/plot_transforms_getting_started.html', 'decode된 image Tensor의 shape, dtype scaling, Normalize를 포함한 공식 전처리 예시입니다.'), ('PyTorch · Conv2d', 'https://docs.pytorch.org/docs/main/generated/torch.nn.Conv2d.html', 'Conv2d가 받는 CHW/NCHW 입력 shape와 channel 의미를 확인할 수 있습니다.'), ('Torchvision · Models and pre-trained weights', 'https://docs.pytorch.org/vision/main/models.html', '사전학습 weight가 제공하는 preprocessing transform을 확인하는 공식 문서입니다.'), ('OpenCV · Image file reading and writing', 'https://docs.opencv.org/4.x/d4/da8/group__imgcodecs.html', '이미지 파일 decode와 OpenCV 컬러 이미지 읽기의 공식 문서입니다.')])
@@ -964,6 +976,13 @@ patchcore["sections"][0] = (
 
 
 extend_p4_notes(NOTES, section, table, callout, equation, svg)
+use_easy_openings(NOTES, {
+    'overview': (chapter01_image_to_pixels(),),
+    'pixels': (chapter01_rgb_channels(), rgb_study_lab()),
+    'resize': (chapter01_resize_photo(),),
+    'illumination': (chapter01_brightness_lab(),),
+})
+
 
 
 TOPIC_LABELS = {'ai': 'AI', 'vision': 'Vision AI'}
@@ -1021,8 +1040,11 @@ def page(title, description, current, body, prefix=''):
         f'<script defer src="{prefix}assets/vit-attention-lab.js"></script>'
         if current == 'vit' else ''
     )
+    app_reading_assets = (f'<link rel="stylesheet" href="{prefix}assets/vision-applications-reading.css">'
+                          if current in ('pixels', 'tasks') else '')
+    site_js_version = '20261217-chapter-nav-pixel-contrast' if current == 'pixels' else '20261217-chapter-nav'
     return f'''<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(description)}"><meta name="theme-color" content="#14213b"><title>{escape(title)} · Vision AI Notes</title><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/site.css?v=20261217-chapter-nav"><script src="{prefix}assets/site.js?v=20261217-chapter-nav" defer></script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>{rgb_assets}{vit_assets}</head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{escape(description)}"><meta name="theme-color" content="#14213b"><title>{escape(title)} · Vision AI Notes</title><link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{prefix}assets/site.css?v=20261217-chapter-nav"><script src="{prefix}assets/site.js?v={site_js_version}" defer></script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>{rgb_assets}{vit_assets}{app_reading_assets}</head>
 <body data-page="{current}"><a class="skip" href="#main">본문으로 이동</a><div class="sidebar-backdrop" data-sidebar-backdrop hidden></div><aside id="sidebar" class="sidebar"><button type="button" class="sidebar-close" data-sidebar-close aria-label="사이트 목차 닫기">닫기</button><a class="brand" href="{prefix}index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Study Notes</a><p class="sub">이해하고, 연결하고, 쌓아가기.</p><nav aria-label="학습 주제">{nav(current, prefix)}</nav><div class="sidebar-foot">Personal study notebook<br><a href="https://github.com/sh0427-han-private/vision_ai">GitHub 저장소 ↗</a></div></aside><div class="shell"><header class="topbar"><button class="menu" type="button" aria-label="사이트 목차 열기" aria-controls="sidebar" aria-expanded="false">사이트 목차</button>{topic_tabs(current, prefix)}<a href="{prefix}index.html">전체 목차</a></header><div class="layout{' home' if current == 'home' else ''}"><main id="main" tabindex="-1">{body}</main></div></div></body></html>'''
 
 
