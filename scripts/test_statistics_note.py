@@ -1,5 +1,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
+import re
+from xml.etree import ElementTree
 import unittest
 
 from statistics_note import fixtures, evaluate
@@ -67,12 +69,50 @@ class StatisticsNoteTest(unittest.TestCase):
         self.assertAlmostEqual(anova['f'], 9.57142857143)
         self.assertAlmostEqual(anova['p'], 0.00209380140028)
 
+    def test_easy_route_precedes_each_optional_detail(self):
+        article = (ROOT / 'notes/statistics.html').read_text()
+        self.assertIn('먼저 쉽게 → 자세한 계산', article)
+        for anchor in ('sampling', 'describe', 'paired', 'welch', 'intervals', 'anova', 'choose'):
+            with self.subTest(anchor=anchor):
+                block = article.split(f'id="{anchor}"', 1)[1].split('</section>', 1)[0]
+                easy, detail = block.split('<details data-stats-level="detail">', 1)
+                self.assertIn('<h3>쉽게 보기</h3>', easy)
+                self.assertIn('<summary>자세히 보기', detail)
+                self.assertNotIn('<math', easy)
+                if anchor != 'choose':
+                    self.assertIn('role="img"', easy)
+                if anchor in ('describe', 'paired', 'welch'):
+                    self.assertIn('<math display="block"', detail)
+
+    def test_welch_plot_keeps_two_equal_observations_visible(self):
+        article = (ROOT / 'notes/statistics.html').read_text()
+        xml = re.search(r'<svg data-plot="welch".*?</svg>', article, re.S).group()
+        dots = ElementTree.fromstring(xml).findall('circle')
+        self.assertEqual(len(dots), 13)
+        b = [(dot.attrib['cx'], dot.attrib['cy']) for dot in dots if dot.attrib['fill'] == '#11796c']
+        self.assertEqual(len(b), 7)
+        self.assertEqual(len({x for x, _ in b}), 6)
+        self.assertEqual(len(set(b)), 7, "Equal errors are separate wafers and must not cover one another.")
+
+    def test_intro_and_interval_guide_are_usable_without_disclosure(self):
+        article = (ROOT / 'notes/statistics.html').read_text()
+        opening = article.split('id="sampling"', 1)[1].split('<details data-stats-level="detail">', 1)[0]
+        self.assertIn('3.6', opening)
+        self.assertIn('3.1', opening)
+        for href in ('#paired', '#welch', '#anova'):
+            self.assertIn(f'href="{href}"', opening)
+        chart = article.split('id="intervals"', 1)[1].split('<details data-stats-level="detail">', 1)[0]
+        self.assertIn('0.71~1.14', chart)
+        self.assertIn('차이 없음', chart)
+        self.assertIn('최소 목표 +1', chart)
+        self.assertIn('아직 확인할 수 없어요', chart)
+
     def test_native_page_is_discoverable_from_ai_and_both_neighbor_notes(self):
         article = (ROOT / 'notes/statistics.html').read_text()
         probe = FigureProbe(article)
         self.assertTrue({'sampling', 'describe', 'paired', 'welch', 'intervals',
                          'anova', 'choose', 'sources'} <= probe.ids)
-        self.assertEqual(set(probe.plot_markers), {'sampling', 'spread', 'paired', 'intervals', 'anova'})
+        self.assertEqual(set(probe.plot_markers), {'sampling', 'spread', 'paired', 'welch', 'intervals', 'anova'})
         self.assertTrue(all(probe.plot_markers.values()))
         self.assertTrue({'training.html#split', 'prml.html#ch1'} <= probe.links)
         self.assertIn('data-page="statistics"', article)
