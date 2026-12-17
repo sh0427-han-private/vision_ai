@@ -8,10 +8,10 @@ M &\approx N_{\mathrm{img}}\times N_{\mathrm{loc}}\times D_{\mathrm{feat}}\times
 <script src="../assets/patchcore-lab.js" defer></script>
 <section class="lab pc-lab" id="patchcore-lab" aria-label="패치별 이상 점수 실습" data-pc-fixture="{&quot;side&quot;: 4, &quot;target&quot;: 10, &quot;threshold&quot;: 2, &quot;bank&quot;: [{&quot;id&quot;: &quot;N1&quot;, &quot;xy&quot;: [1, 1], &quot;source&quot;: &quot;정상 A · B2 · 평평한 표면&quot;}, {&quot;id&quot;: &quot;N2&quot;, &quot;xy&quot;: [2, 1], &quot;source&quot;: &quot;정상 B · B3 · 평평한 표면&quot;}, {&quot;id&quot;: &quot;N3&quot;, &quot;xy&quot;: [4, 1], &quot;source&quot;: &quot;정상 A · C1 · 테두리&quot;}, {&quot;id&quot;: &quot;N4&quot;, &quot;xy&quot;: [4, 2], &quot;source&quot;: &quot;정상 C · A2 · 테두리&quot;}, {&quot;id&quot;: &quot;N5&quot;, &quot;xy&quot;: [2, 3], &quot;source&quot;: &quot;정상 B · B2 · 약한 반사&quot;}, {&quot;id&quot;: &quot;N6&quot;, &quot;xy&quot;: [5, 2], &quot;source&quot;: &quot;정상 C · A3 · 선명한 테두리&quot;}], &quot;extra&quot;: {&quot;id&quot;: &quot;N7&quot;, &quot;xy&quot;: [2, 7], &quot;source&quot;: &quot;별도 정상 D · B3 · 강한 반사&quot;}, &quot;base&quot;: [[4, 1], [4, 2], [4, 1], [5, 2], [4, 2], [1, 1], [2, 2], [4, 2], [5, 2], [2, 1], [2, 1], [4, 1], [4, 1], [4, 1], [4, 2], [5, 2]], &quot;scenarios&quot;: {&quot;intact&quot;: {&quot;label&quot;: &quot;온전한 표면&quot;, &quot;xy&quot;: [2, 1]}, &quot;nick&quot;: {&quot;label&quot;: &quot;표면 찍힘&quot;, &quot;xy&quot;: [8, 6]}, &quot;glare&quot;: {&quot;label&quot;: &quot;빛 반사&quot;, &quot;xy&quot;: [2, 6]}}}">
   <header class="lab-heading"><h3>사진의 한 칸에서 이상 지도까지</h3><span class="lab-badge">계산 실습</span></header>
-  <p>합성 금속 부품을 16칸으로 나눴습니다. 사진이나 이상 지도에서 한 칸을 고르면 같은 위치와 가장 가까운 정상 특징이 함께 표시됩니다.</p>
+  <p>합성 금속 부품을 16칸으로 나눴습니다. 정상으로 확인된 예시는 정상 특징 저장소(메모리 뱅크)에 모았습니다. 사진과 이상 지도에서 같은 칸이 함께 강조됩니다. 가장 가까운 정상 특징은 패치 위치와 관계없이 정상 특징 저장소 전체에서 찾습니다.</p>
   <fieldset class="pc-controls" aria-label="검사 조건" disabled>
     <label>검사 사진 <select data-pc-mode><option value="intact">온전한 표면</option><option value="nick" selected>표면 찍힘</option><option value="glare">빛 반사</option></select></label>
-    <label class="pc-bank-choice"><input type="checkbox" data-pc-extra> 정상 은행에 강한 반사 예시 추가</label>
+    <label class="pc-bank-choice"><input type="checkbox" data-pc-extra> 저장소에 정상 반사 예시 추가</label>
     <label>후보 기준 ≥ <output data-pc-threshold>2.0</output><input type="range" id="pc-cutoff" min="0.5" max="5.5" step="0.5" value="2" aria-label="이상 후보의 최소 거리" data-pc-cutoff></label>
   </fieldset>
   <div class="pc-panels">
@@ -66,7 +66,7 @@ M &\approx N_{\mathrm{img}}\times N_{\mathrm{loc}}\times D_{\mathrm{feat}}\times
       <figcaption id="pc-grid-help">A–D열, 1–4행 · 클릭, 터치 또는 방향키로 선택</figcaption>
     </figure>
     <figure>
-      <h4><span>02</span> 정상 특징 은행</h4>
+      <h4><span>02</span> 정상 특징 저장소</h4>
       <div class="pc-plot"><svg viewBox="0 0 268 246" aria-label="검사 특징과 가장 가까운 정상 특징의 산점도" role="img" data-pc-chart></svg></div>
       <figcaption>원: 정상 샘플 · 마름모: 검사 특징</figcaption>
     </figure>
@@ -81,7 +81,7 @@ M &\approx N_{\mathrm{img}}\times N_{\mathrm{loc}}\times D_{\mathrm{feat}}\times
     <p data-pc-math>검사 특징 (8, 6) · <span class="term-inline"><span class="term-name">최근접</span><span class="term-explain"> (특징 공간에서 가장 가까운 정상 특징)</span></span> N6 (5, 2) → √(3² + 4²) = 5.00</p>
     <p data-pc-origin>비교 기준: 정상 C · A3 · 선명한 테두리</p>
   </div>
-  <p class="lab-note"><strong>어떻게 계산했나요?</strong> 축은 윤곽 강도와 반사 강도입니다. 교육용으로 정한 2개 숫자로, 실제 사진이나 CNN에서 추출한 값이 아닙니다. 정상 은행 전체에서 유클리드 거리(L2)가 가장 짧은 점을 찾아 그 거리를 같은 사진 위치에 표시합니다. 같은 위치끼리만 검색하는 구현, coreset·평활화·이미지 점수 재가중은 이 실습에 넣지 않았습니다.</p>
+  <p class="lab-note"><strong>어떻게 계산했나요?</strong> 축은 윤곽 강도와 반사 강도입니다. 교육용으로 정한 2개 숫자로, 실제 사진이나 CNN에서 추출한 값이 아닙니다. 저장소에서 유클리드 거리(L2)가 가장 짧은 점을 찾아 그 거리를 사진의 해당 칸에 표시합니다. Coreset·평활화·이미지 점수 재가중은 이 실습에 넣지 않았습니다.</p>
   <p class="lab-note"><strong>이상 후보는 불량 확정이 아닙니다.</strong> C3에서 ‘빛 반사’로 바꾼 뒤 별도로 확보한 정상 반사 샘플을 추가해 보세요. 검사 사진은 그대로인데 점수가 달라집니다. 예시의 임계값과 점수는 실측 공정 기준이 아닙니다.</p>
   <noscript><p>JavaScript를 켜면 선택한 칸의 거리와 이상 지도를 확인할 수 있습니다. 위의 C3 계산은 기본 예시입니다.</p></noscript>
 </section><div class="equation" aria-label="수학 수식"><div class="math-display">\[s_i = \min_{m\in\mathcal{M}}\left\|f_i-m\right\|_2,
