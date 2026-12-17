@@ -119,6 +119,7 @@ function mount(lab) {
       actor = createParkRenderer({
         host: view, bg: find('paper'), stage, annot: find('ink'), photo,
         initial: step,
+        outlineChannelCells: true,
         onFrame: frame => { if (opening === token) draw(frame) },
         onError: () => fail(opening),
       })

@@ -14,7 +14,7 @@ const {w:iw,h:ih}=config,crop=PARK_CROP,inspectN=PARK_INSPECTION,
  inspectFrom=22.85,inspectTo=27.45,inspectStop=starts[3]-.08,
  cues=[[.65,3.22],[3.22,6.13],[6.13,8.75]];
 
-export function createParkRenderer({ host, bg, stage, annot, photo, initial, onFrame, onError }) {
+export function createParkRenderer({ host, bg, stage, annot, photo, initial, onFrame, onError, outlineChannelCells = false }) {
  const doc=host.ownerDocument,win=doc.defaultView;
  const paper=bg.getContext('2d'),ink=annot.getContext('2d'),still=photo;
  const motion=win.matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController();
@@ -556,7 +556,19 @@ export function createParkRenderer({ host, bg, stage, annot, photo, initial, onF
       const P=uv(f.layer,item,.5,.5),L=uv(f.layer,item,.55,.025);
       points.push(P.slice(0,2));label(L[0]-9,L[1]-14,'RGB'[item.band],bands[item.band])
      }
-     ink.setLineDash([3,4]);line(points[0],points[2],'#15599c9e');ink.setLineDash([]);points.forEach(p=>dot(...p,4));ink.restore()
+     if(outlineChannelCells){
+      // The study canvas is smaller: select the center cell at its edges so
+      // neither the marker nor a guide line can overwrite the value inside.
+      for(const item of each){
+       const corners=[[.4,.4],[.6,.4],[.6,.6],[.4,.6]].map(([u,v])=>uv(f.layer,item,u,v));
+       ink.beginPath();ink.moveTo(corners[0][0],corners[0][1]);
+       for(const [x,y] of corners.slice(1))ink.lineTo(x,y);
+       ink.closePath();ink.strokeStyle=bands[item.band];ink.lineWidth=1.1;ink.stroke()
+      }
+     }else{
+      ink.setLineDash([3,4]);line(points[0],points[2],'#15599c9e');ink.setLineDash([]);points.forEach(p=>dot(...p,4))
+     }
+     ink.restore()
     }
    }
    if(a>=5.62&&a<6.35&&task==='detect'){
