@@ -1,4 +1,5 @@
 """Data, verification arithmetic and responsive SVGs for one introductory note."""
+from collections import Counter
 from html import escape
 from math import sqrt
 from statistics import mean, stdev, variance
@@ -134,14 +135,23 @@ def x_axis(x, y, ticks, title):
 def strip_plot(key, rows, ticks, guide, alt, caption):
     x = axis_map(ticks[0], ticks[-1])
     base = 37 + len(rows) * 29
-    body = line(x(guide), 20, x(guide), base, LINE, 1.7, '4 3')
-    body += label(x(guide), 14, f'전체 평균 {guide:.2f}' if key == 'anova' else '같은 평균 4.0',
-                  10.5, anchor='middle', color=SOFT)
+    body = ''
+    if guide is not None:
+        body += line(x(guide), 20, x(guide), base, LINE, 1.7, '4 3')
+        body += label(x(guide), 14, f'전체 평균 {guide:.2f}' if key == 'anova' else '같은 평균 4.0',
+                      10.5, anchor='middle', color=SOFT)
     for i, (name, values, color) in enumerate(rows):
         y = 40 + i*29
         body += label(7, y+4, name, 11.5, bold=True)
         body += line(x(ticks[0]), y, x(ticks[-1]), y)
-        body += ''.join(dot(x(v), y, color) for v in values)
+        counts = Counter(values)
+        seen = Counter()
+        for value in values:
+            # Same horizontal value, separate wafers. This makes the
+            # repeated 3.2 μm observations on the Welch strip countable.
+            offset = (seen[value] - (counts[value] - 1) / 2) * 9
+            body += dot(x(value), y + offset, color)
+            seen[value] += 1
         body += diamond(x(mean(values)), y-7, color)
     body += x_axis(x, base, ticks, '웨이퍼별 평균 절대 오차 (μm)')
     return figure(key, base+40, body, alt, caption)
@@ -220,14 +230,16 @@ def make_statistics_note(section, table, callout):
         section('sampling', '무엇을 한 개로 셀까요? 모집단과 표본', '''
 <p>웨이퍼 검사에 새 경계 측정 방식을 쓰면 오차가 얼마나 줄어들까요? 이 장에서는 기준 위치와 예측 위치의 차이에서 부호를 떼고, 프레임별 절대 오차의 평균을 <strong>웨이퍼당 한 값(μm)</strong>으로 기록합니다. 작을수록 기준에 가깝습니다. 아래 세 비교는 모두 같은 지표를 쓰는 <strong>서로 별개의 가상 실험</strong>이며, 실제 생산 데이터나 장비 성능을 뜻하지 않습니다.</p>
 <p><strong>모집단(Population)</strong>은 우리가 결과를 적용하려는 전체입니다. 예를 들어 특정 제품과 카메라 조건에서 앞으로 검사할 웨이퍼들입니다. <strong>표본(Sample)</strong>은 그중 평가를 위해 고른 웨이퍼입니다. 특정 장비나 한 로트에서만 뽑았다면 그 표본으로 다른 장비나 제품까지 대표한다고 말할 수 없습니다.</p>
-<p><a href="#describe">평균과 퍼짐</a> · <a href="#paired">대응 비교</a> · <a href="#welch">독립 비교</a> · <a href="#intervals">효과와 신뢰구간</a> · <a href="#anova">세 조건 비교</a></p>
-''' + sampling_plot() + '''
+
+
+
 <p>같은 웨이퍼의 영상은 소재·촬영 위치·조명을 공유합니다. 서로 닮은 프레임을 독립 표본처럼 세면 표준오차가 지나치게 작아질 수 있습니다. 예를 들어 한 웨이퍼에서 100장을 얻어도 <strong>웨이퍼가 하나</strong>라는 사실은 바뀌지 않습니다.</p>
 ''' + callout('관측 단위와 실험 단위는 다를 수 있습니다',
               '표에서는 웨이퍼별로 한 값을 읽지만, 조명 설정을 로트 전체에 한 번 배정했다면 처치를 받은 실험 단위는 로트입니다. 웨이퍼도 같은 로트·설비·시간대 안에서 닮을 수 있습니다. 이런 설계에서는 독립 단위를 다시 정의하거나 군집을 반영한 분석을 해야 합니다.')),
         section('describe', '같은 평균도 다릅니다: 표준편차와 표준오차', '''
-<p><strong>표본평균</strong>은 가운데 수준을 요약합니다. <strong>표본표준편차(SD, Standard Deviation)</strong>는 개별 웨이퍼 값이 평균 주변에서 얼마나 퍼지는지 보여 줍니다. 아래 예처럼 평균이 같아도 오차가 흔들리는 정도는 다를 수 있어, 평균과 함께 원자료 점을 봅니다.</p>
-''' + spread_plot() + '''
+<p><strong>표본평균</strong>은 가운데 수준을 요약합니다. <strong>표본표준편차(SD, Standard Deviation)</strong>는 개별 웨이퍼 값이 평균 주변에서 얼마나 퍼지는지 보여 줍니다. 위 그림처럼 평균이 같아도 오차가 흔들리는 정도는 다를 수 있어, 평균과 함께 원자료 점을 봅니다.</p>
+
+
 <p><strong>표준오차(SE, Standard Error)</strong>는 한 웨이퍼의 퍼짐이 아니라, 같은 방식으로 표본을 다시 뽑아 <em>평균을 낼 때</em> 그 평균치가 얼마나 달라질지 나타냅니다. 독립 표본의 한 평균을 구할 때 추정한 표준오차는 표본표준편차를 표본 수의 제곱근으로 나눈 값입니다. 프레임 수를 독립 웨이퍼 수 대신 넣으면 안 되는 이유입니다.</p>
 ''' + formula(r'\mathrm{SE}(\bar x)=s/\sqrt n',
                 '<mi>SE</mi><mo>(</mo><mover><mi>x</mi><mo>¯</mo></mover><mo>)</mo><mo>=</mo>'
@@ -236,7 +248,7 @@ def make_statistics_note(section, table, callout):
         callout('보고할 것', '평균과 퍼짐에 더해 웨이퍼 수, 어떤 로트·설비에서 뽑았는지, 측정 지표와 단위, 분석에서 제외한 기준을 같이 남깁니다.')),
         section('paired', '같은 웨이퍼에 A·B를 적용했다면: 대응 t 검정', '''
 <p>동일한 웨이퍼와 프레임에 기존 방식 A와 변경 방식 B를 적용했다고 가정합니다. 웨이퍼마다 난이도가 다르므로 <strong>같은 웨이퍼 안에서</strong> A에서 B를 뺍니다. 양수는 B의 오차가 더 작다는 뜻입니다. 짝은 결과를 보기 전에 웨이퍼 ID로 고정하며, 크기순으로 정렬해 짝을 만들지 않습니다.</p>
-''' + paired_plot(pairs) +
+''' +
         '<p class="small">표의 모든 오차와 차이 단위: μm</p>' +
         data_table('같은 웨이퍼에서 잰 A와 B 오차', ['웨이퍼', 'A', 'B', 'A − B'],
               [(f'W{i:02}', f'{before:.1f}', f'{after:.1f}', f'{d:+.1f}')
@@ -249,7 +261,7 @@ def make_statistics_note(section, table, callout):
                 '<mo>,</mo><mspace width="1em"/><mi>df</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn>',
                 't는 평균 차이를 차이의 표준오차로 나눈 값이고 자유도는 짝 수 빼기 1') +
         f'''<p>이 가상 표본은 t({paired['df']}) = {paired['t']:.3f}, 양측 p = {paired['p']:.8f}, 평균 개선의 95% 신뢰구간은 <strong>{display_ci(paired['ci'])} μm</strong>입니다. 검정의 p값은 차이 0이라는 가정과 검정 조건 아래, 관측한 통계량만큼 또는 그보다 극단적인 값이 나올 확률입니다. 가정이 참일 확률은 아닙니다.</p>
-<p><strong>조건:</strong> 짝과 짝은 서로 독립이어야 합니다. 이처럼 표본이 적으면 A와 B 각각보다 <strong>차이의 분포</strong>가 한쪽으로 심하게 치우치거나 극단값이 없는지 확인합니다.</p>
+<p><strong>조건:</strong> 짝과 짝은 서로 독립이어야 합니다. 이처럼 표본이 적으면 A와 B 각각보다 <strong>차이의 분포</strong>가 대략 정규형에 가까운지, 한쪽으로 심하게 치우치거나 극단값이 없는지 확인합니다.</p>
 '''),
         section('welch', '서로 다른 웨이퍼라면: 독립 Welch t 검정', '''
 <p>이번에는 A를 평가한 웨이퍼 6개와 B를 평가한 별도 웨이퍼 7개를 비교합니다. 서로 다른 개체이므로 대응 차이는 만들지 않습니다. <strong>Welch t 검정(Welch’s t-test)</strong>은 두 독립 집단의 모집단 평균을 비교하되, 집단마다 분산이 같다고 가정하지 않습니다.</p>
@@ -271,7 +283,8 @@ def make_statistics_note(section, table, callout):
 '''),
         section('intervals', '유의하다고 바로 변경할까요? 효과 크기와 95% 신뢰구간', '''
 <p><strong>효과 크기(Effect Size)</strong>는 얼마나 바뀌었는지를 말합니다. 여기서는 평균 오차가 몇 μm 줄었는지, 원래 단위로 봅니다. <strong>신뢰구간</strong>은 그 추정에 얼마나 불확실성이 있는지 보여 줍니다. 같은 절차로 독립 표본을 반복해 95% 구간을 만들면, 가정이 맞을 때 장기적으로 그 구간의 약 95%가 고정된 참 평균 차이를 포함합니다. 이미 계산한 구간에 참값이 들어 있을 확률이 95%라는 뜻은 아닙니다.</p>
-''' + interval_plot(results) + '''
+
+
 <dl>
 <dt><strong>대응 비교: 개선은 보이지만 실무 최소 목표는 아직 불확실합니다.</strong></dt>
 <dd>이 실험에서 0은 구간 밖이지만, 실험 전에 정했다고 가정한 <strong>+1.00 μm</strong> 목표선은 구간 안에 있습니다. 개선이 없다는 가정과 맞지 않는다는 것과, 개선 폭이 최소 1.00 μm 이상이라는 근거를 얻었다는 것은 다릅니다.</dd>
@@ -281,11 +294,7 @@ def make_statistics_note(section, table, callout):
 ''' + callout('검정 전에 정하세요', '평가 지표, 실무에서 의미 있는 최소 개선폭, 독립 단위, 배정과 비교 방법을 먼저 결정합니다. 실제 도입은 별도 로트 검증과 처리 속도, 미검·과검 비용도 함께 봅니다.')),
         section('anova', '세 조건 비교: 일원 분산분석', '''
 <p>새 가상 실험에서 조명 세기만 낮음·중간·높음으로 바꾸고, <strong>각 웨이퍼를 조건 하나에만 배정</strong>합니다. 조건별 독립 웨이퍼는 각각 6개입니다. <strong>일원 ANOVA</strong>는 한 요인의 여러 수준에서 모집단 평균이 모두 같다는 가정을 검사합니다.</p>
-''' + strip_plot('anova', tuple((f'{name} · n=6', group, color)
-              for name, group, color in zip(m, groups, (BLUE, TEAL, GOLD))),
-              (3, 3.5, 4, 4.5, 5, 5.5), anova['grand'],
-              '조명 낮음 중간 높음에서 웨이퍼 점 각각 6개와 그룹 평균 4.5, 3.6, 4.3',
-              '점은 서로 다른 웨이퍼, 마름모는 조건 평균, 점선은 전체 평균 4.13 μm입니다. 한 조건 안의 퍼짐과 세 조건 평균의 벌어짐을 비교합니다.') +
+''' +
         data_table('조명별 오차 관측값', ['조명', '오차 (μm)', '평균과 95% 구간 (μm)'],
               [(f'<span style="white-space:nowrap">{name}</span>',
                 ' · '.join(f'{v:.1f}' for v in group[:3]) + '<br>' +
@@ -293,7 +302,7 @@ def make_statistics_note(section, table, callout):
                 f'<strong>{mu:.2f}</strong><br>{display_ci(ci).replace("+", "")}')
                for name, group, mu, ci in zip(m, groups, anova['means'], anova['group_ci'])]) +
         '''
-<p>집단 사이는 조건별 평균이 전체 평균에서 얼마나 떨어졌는지, 집단 안은 각 웨이퍼가 자기 집단 평균에서 얼마나 떨어졌는지 나타냅니다. 거리의 제곱을 합한 뒤 각각 자유도로 나눠 비교합니다.</p>
+<p>집단 사이는 조건별 평균이 전체 평균에서 얼마나 떨어졌는지, 집단 안은 각 웨이퍼가 자기 집단 평균에서 얼마나 떨어졌는지 나타냅니다. 거리의 제곱을 더한 다음 자유도로 나눕니다. 조건 수는 3이고 웨이퍼는 18개이므로, 집단 사이 자유도는 3 − 1 = 2, 집단 안 자유도는 18 − 3 = 15입니다. 이 두 평균제곱을 나눈 값이 F입니다.</p>
 ''' + data_table('분산분석표', ['변동', '제곱합 (μm²)', '자유도', '평균제곱 (μm²)'],
               [('집단 사이', f'{anova["ss_between"]:.2f}', anova['df'][0], f'{anova["ms_between"]:.2f}'),
                ('집단 안', f'{anova["ss_within"]:.2f}', anova['df'][1], f'{anova["ms_within"]:.2f}')]) +
@@ -309,16 +318,10 @@ def make_statistics_note(section, table, callout):
             ('서로 다른 웨이퍼를 3개 이상 조건에 배정', '일원 ANOVA', '유사한 잔차 분산과 사후 비교 계획'),
             ('한 로트에서 여러 웨이퍼 또는 같은 웨이퍼에 3회 이상', '이 장의 독립군 검정을 바로 쓰지 않음', '실제 배정 단위, 군집·반복 측정 구조'),
         ]) + '''
-<details><summary>연습 · 같은 웨이퍼 10개에서 방법마다 프레임 50개를 읽었다면?</summary>
-<p>웨이퍼마다 방법별로 한 값을 만든 뒤 같은 ID의 차이를 냅니다. 웨이퍼 간 독립을 가정할 수 있다면 프레임 500장이 아니라 차이 10개로 대응 검정을 검토합니다. 10개 전부가 같은 로트이고 로트 차이가 중요한 질문이라면, 독립적인 로트를 더 확보할 수 있는지부터 검토합니다.</p>
-</details>
-<details><summary>연습 · 서로 다른 웨이퍼의 세 조명 조건에서 F 검정이 유의하다면?</summary>
-<p>모든 평균이 같다는 가정과 맞지 않는다는 것까지입니다. 실제로 어떤 차이가 실무 기준보다 큰지 보려면 비교할 쌍을 정하고 다중 비교를 고려한 평균 차이와 구간을 냅니다.</p>
-</details>
 <p>심한 비대칭, 서로 다른 분산의 다집단, 로트·설비 군집, 시간 의존성, 이진 불량률은 이 입문 장의 세 검정이 그대로 맞지 않을 수 있습니다. 질문에 따라 강건한 추정, 군집 단위 재표본, 반복 측정·혼합효과 모형, 비율 분석을 별도로 공부합니다.</p>
 <p>이어서 <a href="training.html#split">학습·평가: 독립성을 지키는 분할</a>과 <a href="prml.html#ch1">PRML: 확률·불확실성의 다른 관점</a>을 읽어 보세요. 이 장의 95% 구간은 빈도주의 절차이며, PRML에서 다루는 베이즈 사후 신용구간과 해석이 다릅니다.</p>
 ''' + f'''
-<details><summary>가상 수치 재현 · SciPy가 있는 Python 환경</summary>
+<h4>가상 수치 재현 · SciPy가 있는 Python 환경</h4>
 <pre><code>from scipy import stats
 pairs = {list(pairs)}
 a, b = zip(*pairs)
@@ -329,8 +332,79 @@ print(paired, paired.confidence_interval())
 print(welch, welch.confidence_interval())
 print(anova)</code></pre>
 <p>본문 표와 도형은 고정된 가상 수치로 만들었습니다. p값과 t분포 임계값은 SciPy 1.17.0에서 검산했으며, 사이트를 읽거나 빌드할 때 SciPy는 필요하지 않습니다.</p>
-</details>
 '''),
+    ]
+    first_a, first_b = pairs[0]
+    first_difference = first_a - first_b
+    anova_plot = strip_plot(
+        'anova', tuple((f'{name} · n={len(group)}', group, color)
+                       for name, group, color in zip(m, groups, (BLUE, TEAL, GOLD))),
+        (3, 3.5, 4, 4.5, 5, 5.5), anova['grand'],
+        '조명 낮음 중간 높음에서 웨이퍼 점 각각 6개와 그룹 평균 4.5, 3.6, 4.3',
+        '점은 서로 다른 웨이퍼, 마름모는 조건 평균, 점선은 전체 평균 4.13 μm입니다. 한 조건 안의 퍼짐과 세 조건 평균의 벌어짐을 비교합니다.')
+    quick = {
+        'sampling': ('무엇을 한 개로 세는지', f'''
+<p class="eyebrow">먼저 쉽게 → 자세한 계산</p>
+<p><strong>질문: 새 검사 방법을 쓰면 웨이퍼의 경계를 더 정확히 찾을까요?</strong> 웨이퍼는 반도체를 만드는 얇은 원판입니다. 사진에서 새 방법이 찾은 경계가 기준 위치에 가까울수록 오차가 작아요. 한 가상 예에서 같은 웨이퍼의 오차가 기존 방법 A에서 <strong>{first_a:.1f} μm</strong>, 새 방법 B에서 <strong>{first_b:.1f} μm</strong>였습니다. μm는 아주 작은 길이를 재는 단위예요.</p>
+<p><strong>사진을 더 찍어도 웨이퍼가 늘지는 않아요.</strong> 같은 웨이퍼를 100장 찍으면 그 웨이퍼의 값을 더 안정적으로 잴 수는 있지만, 서로 다른 웨이퍼 100개를 본 건 아니에요. 아래처럼 웨이퍼 두 개를 각각 50장 찍었다면 사진은 100장, 웨이퍼는 두 개예요.</p>
+{sampling_plot()}
+<h4>조건이 달라지면 비교 방법도 달라져요</h4>
+<ul>
+<li><strong>같은 웨이퍼</strong>에 A·B를 둘 다 썼나요? 웨이퍼마다 A에서 B를 빼요. <a href="#paired">대응 비교 보기</a></li>
+<li><strong>서로 다른 웨이퍼</strong>를 A군·B군으로 나눴나요? 두 무리의 평균을 봐요. <a href="#welch">독립 비교 보기</a></li>
+<li><strong>세 가지 이상 조건</strong>에 서로 다른 웨이퍼를 나눴나요? 전체에서 평균이 다른 조건이 있는지 먼저 봐요. <a href="#anova">세 조명 조건 비교 보기</a></li>
+</ul>
+<p>어느 구역이든 <strong>쉽게 보기</strong>만 읽어도 흐름이 이어져요. 그 아래 <strong>자세히 보기</strong>를 열면 계산과 전제가 나옵니다. <a href="#describe">평균과 퍼짐</a> · <a href="#intervals">개선 폭과 목표</a></p>
+'''),
+        'describe': ('표준편차와 표준오차의 차이, 계산식', '''
+<p><strong>질문: 평균이 같으면 두 무리도 같을까요?</strong> 두 무리 모두 평균 오차는 4.0 μm예요. 그래도 점들이 4.0 근처에 모인 무리와 멀리까지 퍼진 무리는 달라요.</p>
+''' + spread_plot() + '''
+<p><strong>표준편차</strong>는 점 하나하나가 얼마나 퍼졌는지, <strong>표준오차</strong>는 웨이퍼를 다시 골라 평균을 냈을 때 그 평균이 얼마나 흔들릴지 보여 줘요. 같은 사진을 여러 번 세는 것과 서로 다른 웨이퍼를 더 조사하는 건 다릅니다.</p>
+'''),
+        'paired': ('차이 8개로 t·p·신뢰구간을 구하는 법', f'''
+<p><strong>질문: 같은 웨이퍼에서는 새 방법이 얼마나 나았을까요?</strong> 웨이퍼마다 원래 난이도가 다를 수 있으니, 같은 웨이퍼에 두 방법을 써 보고 짝 안에서 비교해요. 그래프에서 선 하나가 웨이퍼 하나예요.</p>
+{paired_plot(pairs)}
+<ol>
+<li>첫 웨이퍼에서 A는 {first_a:.1f} μm, B는 {first_b:.1f} μm입니다.</li>
+<li><strong>{first_a:.1f} − {first_b:.1f} = +{first_difference:.1f} μm.</strong> 양수이므로 이 웨이퍼에서 B의 오차가 더 작았어요.</li>
+<li>나머지도 같은 방법으로 빼면 <strong>8쌍에서 차이 8개</strong>가 나와요. 평균 개선 폭은 <strong>{paired['estimate']:.3f} μm</strong>입니다.</li>
+</ol>
+<p>그러고 나서 <strong>이런 정도의 차이가 우연한 흔들림만으로도 흔한가?</strong>를 물어요. 같은 웨이퍼를 먼저 묶는 방법이라고 해서 <strong>대응 t 검정</strong>이라 부릅니다.</p>
+'''),
+        'welch': ('두 평균, 서로 다른 퍼짐, Welch의 계산 조건', f'''
+<p><strong>질문: 아예 다른 웨이퍼들을 검사했다면?</strong> A에 쓴 6개와 B에 쓴 7개가 서로 달라요. 같은 웨이퍼끼리 이어 줄 수 없으니, 두 무리의 평균을 비교해요.</p>
+''' + strip_plot('welch', ((f'A · {len(a)}개', a, BLUE), (f'B · {len(b)}개', b, TEAL)),
+                 (2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6), None,
+                 '서로 다른 A 웨이퍼 6개와 B 웨이퍼 7개; A 점은 더 넓게 퍼지고 두 무리 평균은 각각 4.00과 3.40',
+                 '원은 웨이퍼 하나, 마름모는 무리의 평균입니다. 같은 값은 x 위치를 그대로 두고 위아래로 나눠 그렸습니다. 다른 웨이퍼를 선으로 잇지 않습니다.') + f'''
+<p>평균은 <strong>A {welch['mean_a']:.2f} μm, B {welch['mean_b']:.2f} μm</strong>로, 표본에서는 B가 {welch['estimate']:.2f} μm 낮았어요. 하지만 A 점이 더 넓게 퍼져 있어 평균 차이만 보고 결론을 내리진 않아요. 두 무리가 똑같이 퍼졌다고 가정하지 않는 방법이 <strong>Welch t 검정</strong>입니다.</p>
+'''),
+        'intervals': ('효과 크기·95%의 뜻과 두 구간 읽기', '''
+<p><strong>질문: 오차가 조금 줄었다면 바로 새 방법을 쓸까요?</strong> 양수는 새 방법이 오차를 줄인 쪽이에요. 먼저 <strong>0 μm</strong>는 차이가 없는 기준, <strong>+1 μm</strong>는 바꾸기 전에 정했다고 가정한 최소 개선 목표예요.</p>
+''' + interval_plot(results) + '''
+<p>대응 비교의 가로선은 <strong>+0.71~1.14 μm</strong>예요. 실험과 계산의 조건이 맞다면 <strong>0을 넘는 개선의 근거</strong>는 있어요. 하지만 선이 <strong>+1 μm 경계에 걸쳐</strong> 최소 목표를 채웠는지는 아직 확인할 수 없어요.</p>
+<p>독립 비교의 가로선은 <strong>0에 걸쳐요.</strong> 이 실험만으로 좋아졌는지 나빠졌는지 가르기 어렵다는 뜻이에요. 두 방법이 같다고 증명한 건 아닙니다.</p>
+'''),
+        'anova': ('집단 사이·집단 안 변동, F와 사후 비교', '''
+<p><strong>질문: 조명을 낮게·중간·높게 했을 때 오차가 다를까요?</strong> 이번엔 서로 다른 웨이퍼를 조명 하나씩에만 배정했어요. 각 줄에 웨이퍼 6개가 있습니다.</p>
+''' + anova_plot + '''
+<p>마름모 세 개는 조명별 평균이에요. <strong>조명끼리 평균이 얼마나 떨어지는지</strong>와 <strong>같은 조명 안에서 점끼리 얼마나 퍼지는지</strong>를 함께 봐요. 이렇게 여러 무리의 평균을 한꺼번에 살피는 방법이 <strong>일원 ANOVA(분산분석)</strong>예요.</p>
+<p>이 실험 결과는 <strong>세 평균이 전부 같다는 설명과 맞지 않는다</strong>는 근거예요. <strong>어느 쌍이 다른지는</strong> 여러 비교의 실수 가능성을 고려해서 따로 확인해야 해요.</p>
+'''),
+        'choose': ('조건 점검, 예외와 수치 재현', '''
+<p><strong>질문: 이제 내 실험에서는 무엇을 먼저 확인할까요?</strong> ‘어떤 검정을 쓸까?’보다 먼저 <strong>어떤 웨이퍼를 어느 조건에서 봤는지</strong>를 확인해요.</p>
+<ol>
+<li><strong>같은 웨이퍼 10개에서 방법마다 프레임을 50장 읽었다면?</strong> 사진 500장이 아니라, 방법 A와 B를 뺀 <strong>차이 10개</strong>를 살펴요. 웨이퍼 간 독립이 맞는지도 확인해요.</li>
+<li><strong>서로 다른 웨이퍼를 세 조명에 나눴는데 조명 간 차이가 보이면?</strong> 평균이 모두 같다는 설명이 맞지 않는지 먼저 보고, 어떤 조명끼리 다른지는 따로 확인해요.</li>
+</ol>
+<p>최종 도입 전에 <strong>얼마나 좋아져야 바꿀 만한지</strong>를 정하고, 다른 로트에서도 그만큼 좋아지는지 확인해요.</p>
+'''),
+    }
+    sections = [
+        section(anchor, title, '<h3>쉽게 보기</h3>' + quick[anchor][1] +
+                f'<details data-stats-level="detail"><summary>자세히 보기 · {escape(quick[anchor][0])}</summary>' +
+                detail + '</details>')
+        for anchor, title, detail in sections
     ]
     return dict(slug='statistics', title='웨이퍼 검사 통계: 평균 차이를 어떻게 판단할까?',
                 subtitle='프레임과 웨이퍼를 구분하고, 같은 웨이퍼·다른 웨이퍼·세 조명 조건의 평균 차이와 불확실성을 읽습니다.',
