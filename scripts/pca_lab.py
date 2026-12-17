@@ -18,7 +18,7 @@ def pca_lab():
     demo = escape(json.dumps(PCA_DEMO, ensure_ascii=False), quote=True)
     return f'''
 <link rel="stylesheet" href="../assets/pca-lab.css">
-<script src="../assets/pca-lab.js" defer></script>
+<script src="../assets/pca-lab.js?v=plane-1" defer></script>
 <section class="lab pca-lab" aria-label="PCA 차원 축소 계산 실습" id="pca-lab" data-pca-fixture="{demo}">
   <header class="lab-heading"><h3>세 축에서 두 축, 한 축으로</h3><span class="lab-badge">계산 실습</span></header>
   <p>가상의 금속 표면에서 설명용 수치 세 개를 읽었다고 가정합니다. 정상 A (8, 8, 3)와 검사점 (8, 8, 6)은 <strong>미세 홈 반응 하나만</strong> 다릅니다. 학습 데이터의 분산을 많이 남겨도 이 차이를 볼 수 있을까요?</p>

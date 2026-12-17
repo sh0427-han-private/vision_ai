@@ -1,6 +1,7 @@
 """PRML textbook-map note for the Vision AI study site."""
 
 from pca_lab import pca_lab
+from pca_plane import pca_plane
 
 
 def register_prml(
@@ -343,6 +344,7 @@ sample하고 weight <code>p(x)/q(x)</code>를 사용합니다. q가 중요한 �
 <p>PCA는 가장 큰 분산 방향을 찾는 관점과 reconstruction error를 최소화하는 관점이
 같은 해로 이어집니다.</p>
 """
+                + pca_plane()
                 + pca_lab()
                 + """<p>Probabilistic PCA(PPCA)는 PCA를 Gaussian latent-variable model로 표현해 likelihood와 EM, Bayesian 확장으로 연결합니다.</p>"""
                 + equation(

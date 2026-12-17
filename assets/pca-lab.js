@@ -64,8 +64,10 @@
     return p.mean.map((value,i)=>value+p.scale[i]*scores.reduce((sum,s,j)=>sum+s*p.axes[j][i],0));
   }
 
-  if (typeof module === 'object' && module.exports) module.exports={fit,project,reconstruct,distance};
+  const pcaMath=Object.freeze({fit,project,reconstruct,distance});
+  if (typeof module === 'object' && module.exports) module.exports=pcaMath;
   if (typeof document === 'undefined') return;
+  globalThis[Symbol.for('vision-ai.pca-math')]=pcaMath;
 
   const fmt=(x,d=2)=>(Math.abs(x) < .5*10**(-d) ? 0 : x).toFixed(d);
   const tuple=(x,d=2)=>'('+x.map(v=>fmt(v,d)).join(', ')+')';

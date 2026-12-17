@@ -1,0 +1,46 @@
+.pca-plane{--plane-ink:#203d62;--plane-label:#47627d;--plane-border:#cadbef;--plane-action:#2456a1;--plane-soft:#eef5fc;margin:1.4rem 0;scroll-margin-top:4.75rem}
+.pca-plane .lab-heading{margin-bottom:.35rem;flex-wrap:wrap}
+.pca-plane .lab-heading h3{margin:0;font-size:clamp(1.24rem,2.2vw,1.65rem)}
+.pca-plane .plane-view{min-width:0;padding:0;border:0;margin:1em 0}
+.pca-plane [hidden]{display:none!important}
+.pca-plane button{color:var(--plane-action);border:1px solid var(--plane-border);border-radius:8px;background:#fff;min-height:44px;padding:.34rem .65rem;font:inherit;font-size:.81rem;font-weight:760;cursor:pointer}
+.pca-plane button:hover:not(:disabled){background:#e8f1fc}
+.pca-plane button:focus-visible,.pca-plane canvas:focus-visible,.pca-plane summary:focus-visible{outline:3px solid #8c4600;outline-offset:2px}
+.pca-plane button:disabled{opacity:.49;cursor:default}
+.pca-plane button[aria-pressed=true]{background:#e7f3fb;border-color:#527cb5;color:#1d4a91}
+.pca-plane .plane-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.7em;margin-bottom:.65em}
+.pca-plane .plane-nav [data-plane-next]:not(:disabled){background:#2857a0;color:#fff;border-color:#2857a0}
+.pca-plane .plane-nav [data-plane-next]:not(:disabled):hover{background:#1d447f}
+.pca-plane .plane-steps{padding:0;margin:0;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none}
+.pca-plane li{padding:0;margin:0;font-size:.75rem;text-align:center;color:#42617e;line-height:1.25}
+.pca-plane .plane-steps b{display:grid;place-items:center;margin:0 auto .2em;width:1.36rem;height:1.36rem;background:#ebf3fc;border:1px solid #c9dbed;border-radius:50%;font-variant-numeric:tabular-nums}
+.pca-plane .plane-steps [aria-current=step]{color:#174a90;font-weight:850}
+.pca-plane .plane-steps [aria-current=step] b{background:#2857a0;color:#fff;border-color:#2857a0}
+.pca-plane .plane-figure{padding:0;margin:0;max-width:none;overflow:hidden;border:1px solid #c8daef;border-radius:13px;background:#f5f9ff}
+.pca-plane .plane-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:.35em .85em;padding:.64rem .84rem;background:#eaf3fd;border-bottom:1px solid #d5e3f2}
+.pca-plane .plane-top span{color:#326190;font-size:.72rem;font-weight:850;letter-spacing:.06em}
+.pca-plane .plane-top h4{margin:0;color:var(--plane-ink);font-size:clamp(.96rem,2vw,1.16rem)}
+.pca-plane canvas{display:block;width:100%;height:clamp(330px,42vw,475px);max-height:none;object-fit:fill;image-rendering:auto;border-radius:0;background:#edf4fd;outline-offset:-4px!important}
+.pca-plane figcaption{margin:0;padding:.38rem .74rem;border-top:1px solid #d5e3f2;color:var(--plane-label);font-size:.76rem;line-height:1.38}
+.pca-plane .plane-manual{font-size:.74rem;color:#4b617a;margin:.5rem 0}
+.pca-plane .plane-controls{display:flex;align-items:center;gap:.42em 1em;flex-wrap:wrap;margin:.55em 0}
+.pca-plane .plane-controls>div{display:flex;gap:.32em;align-items:center;flex-wrap:wrap}
+.pca-plane .plane-controls .plane-motion{margin-left:auto}
+.pca-plane .plane-readout{min-height:4.6em;padding:.63em .8em;border-left:3px solid #5e91c9;border-radius:7px;background:var(--plane-soft);color:#28435d}
+.pca-plane .plane-readout p{margin:.18em 0;font-size:.86rem;line-height:1.55}
+.pca-plane .plane-readout .plane-values{display:flex;gap:.42em;flex-wrap:wrap;margin:.35em 0 .1em}
+.pca-plane .plane-values span{padding:.25em .52em;background:#fff;border:1px solid #c7ddeb;border-radius:7px;font-size:.82rem;font-weight:730;font-variant-numeric:tabular-nums}
+.pca-plane .plane-values span[data-active]{border-color:#3065af;color:#123f74;background:#e0effc}
+.pca-plane .plane-proof{margin-top:.85em}
+.pca-plane .plane-proof summary{color:#2a568e;font-weight:770;cursor:pointer}
+.pca-plane .plane-proof p{font-size:.88rem;line-height:1.58}
+@media(max-width:640px){
+  .pca-plane .plane-nav{gap:.3em}
+  .pca-plane .plane-nav button{font-size:.73rem;white-space:nowrap;padding:.28em .4em}
+  .pca-plane .plane-steps b{width:1.12rem;height:1.12rem;margin-bottom:0}
+  .pca-plane .plane-steps span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .pca-plane .plane-top{padding:.54rem .57rem}
+  .pca-plane canvas{height:auto;aspect-ratio:1.23}
+  .pca-plane .plane-controls .plane-motion{margin-left:0}
+  .pca-plane button{font-size:.76rem}
+}
