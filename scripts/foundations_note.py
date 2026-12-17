@@ -5,6 +5,8 @@ No external runtime dependencies, model training, or new UI framework.
 """
 from html import escape
 
+from foundations_pixels import lead as pixel_lead
+
 
 def code(source: str, output: str) -> str:
     return (
@@ -45,7 +47,7 @@ def register_foundation_notes(note, section, table, callout, equation, svg):
         "scalar", "Scalar: 값 하나에서 시작하기",
         "한 개의 수, 자료형, 단위를 구분하고 다른 개념의 입력값으로 연결합니다.",
         "기초 수학", "P4 · 01 SCALAR", 12, [
-            section("scalar", "Scalar는 왜 필요한가?", """
+            section("scalar", "Scalar는 왜 필요한가?", pixel_lead("scalar") + """
 <p>Scalar(스칼라)는 하나의 수치입니다. 이미지 밝기 한 값이나 학습률, 길이와 같은 양을 표현할 수 있지만, 값이 하나라고 단위까지 자동으로 정해지지는 않습니다. 예를 들어 <code>5</code>는 정수(int)일 수 있고 <code>5.0</code>은 부동소수점(float)일 수 있습니다.</p>
 <p><strong>입력 → 처리 → 출력:</strong> 거리 5 m와 시간 2 s → 나누기 → 평균 속력 2.5 m/s. 두 값을 같은 단위의 숫자로 취급하지 않고 양과 단위를 함께 기록합니다.</p>"""
                 + svg('<rect x="50" y="58" width="210" height="72" rx="12" fill="#eaf1ff"/><text x="155" y="98" text-anchor="middle" fill="#18345b" font-size="20">거리 5 m</text><rect x="295" y="58" width="160" height="72" rx="12" fill="#e6f5f0"/><text x="375" y="98" text-anchor="middle" fill="#18345b" font-size="20">시간 2 s</text><path d="M475 94 H527" stroke="#5379b8" stroke-width="3"/><rect x="535" y="58" width="178" height="72" rx="12" fill="#edf3ff"/><text x="624" y="98" text-anchor="middle" fill="#18345b" font-size="20">2.5 m/s</text>', 180, 'Scalar 두 개의 값과 단위를 이용한 속력 계산 (합성값).')),
@@ -68,7 +70,7 @@ def register_foundation_notes(note, section, table, callout, equation, svg):
         "원소·축·차원을 구분하고 벡터의 길이를 수치로 검산합니다.",
         "기초 수학", "P4 · 02 VECTOR", 14, [
             section("vector", "Vector의 원소와 좌표",
-                """<p>Vector(벡터)는 숫자를 순서대로 놓아 만든 수학적 객체입니다. 예를 들어 <code>[3,4]</code>는 2차원 벡터이며 숫자 3과 4가 각각 두 축의 성분입니다. 이때 <strong>수학의 벡터 차원</strong>과 배열의 <strong>축 개수(rank)</strong>를 혼동하지 않습니다. 리스트 [3,4]는 길이 2의 1축 배열입니다.</p><p>위치 벡터 (3,4)는 원점에서 x 방향 3, y 방향 4만큼 이동한 화살표로 생각할 수 있습니다.</p>"""
+                pixel_lead("vector") + """<p>Vector(벡터)는 숫자를 순서대로 놓아 만든 수학적 객체입니다. 예를 들어 <code>[3,4]</code>는 2차원 벡터이며 숫자 3과 4가 각각 두 축의 성분입니다. 이때 <strong>수학의 벡터 차원</strong>과 배열의 <strong>축 개수(rank)</strong>를 혼동하지 않습니다. 리스트 [3,4]는 길이 2의 1축 배열입니다.</p><p>위치 벡터 (3,4)는 원점에서 x 방향 3, y 방향 4만큼 이동한 화살표로 생각할 수 있습니다.</p>"""
                 + svg('<path d="M95 160 H420 M95 160 V25" stroke="#5379b8" stroke-width="2"/><path d="M95 160 L285 40" stroke="#2454d8" stroke-width="5"/><path d="M285 40 L266 45 L276 63 Z" fill="#2454d8"/><path d="M285 40 V160" stroke="#95a8cf" stroke-dasharray="6 5"/><text x="190" y="183" fill="#18345b" font-size="19">x = 3</text><text x="297" y="98" fill="#18345b" font-size="19">y = 4</text><text x="425" y="80" fill="#18345b" font-size="22">|v| = 5</text>', 210, '벡터 (3,4)의 직교 좌표와 유클리드 길이 5.')),
             section("example", "원소·축·길이 계산",
                 equation("P4_VECTOR") +
@@ -87,7 +89,7 @@ def register_foundation_notes(note, section, table, callout, equation, svg):
         "2차원 행렬의 shape와 두 행렬의 곱을 직접 계산합니다.",
         "기초 수학", "P4 · 03 MATRIX", 18, [
             section("matrix", "행(row)과 열(column)",
-                """<p>Matrix(행렬)는 행과 열로 수치를 배치합니다. <code>[[1,2],[3,4]]</code>는 2행 2열(shape [2,2])입니다. 각 행은 길이 2의 벡터이고, 열도 두 개 존재합니다. 행렬의 곱은 원소별 곱이 아니라 <strong>왼쪽 행 × 오른쪽 열의 Dot Product</strong>입니다.</p>"""
+                pixel_lead("matrix") + """<p>Matrix(행렬)는 행과 열로 수치를 배치합니다. <code>[[1,2],[3,4]]</code>는 2행 2열(shape [2,2])입니다. 각 행은 길이 2의 벡터이고, 열도 두 개 존재합니다. 행렬의 곱은 원소별 곱이 아니라 <strong>왼쪽 행 × 오른쪽 열의 Dot Product</strong>입니다.</p>"""
                 + svg('<rect x="36" y="38" width="173" height="119" rx="10" fill="#edf3ff"/><text x="120" y="84" text-anchor="middle" font-size="23" fill="#203455">1    2</text><text x="120" y="129" text-anchor="middle" font-size="23" fill="#203455">3    4</text><text x="250" y="108" font-size="26" fill="#203455">×</text><rect x="295" y="38" width="173" height="119" rx="10" fill="#e5f5f2"/><text x="382" y="84" text-anchor="middle" font-size="23" fill="#203455">2    0</text><text x="382" y="129" text-anchor="middle" font-size="23" fill="#203455">1    2</text><text x="490" y="108" font-size="26" fill="#203455">=</text><rect x="533" y="38" width="181" height="119" rx="10" fill="#edf3ff"/><text x="622" y="84" text-anchor="middle" font-size="23" fill="#203455">4    4</text><text x="622" y="129" text-anchor="middle" font-size="23" fill="#203455">10    8</text>', 195, '두 2×2 행렬의 곱; 결과 행렬의 값은 행과 열의 내적으로 계산합니다.')),
             section("example", "Matrix Multiplication 수동 검산",
                 equation("P4_MATRIX") +
@@ -108,7 +110,7 @@ def register_foundation_notes(note, section, table, callout, equation, svg):
         "여러 축을 가진 배열의 크기와 요소 수를 구분합니다.",
         "기초 수학", "P4 · 04 TENSOR", 16, [
             section("tensor", "Tensor의 Rank는 무엇인가?",
-                """<p>Tensor(텐서)는 수치 배열을 일반화한 표현입니다. 초급 실습에서 Scalar는 rank 0, Vector는 rank 1, Matrix는 rank 2로 볼 수 있으며, RGB 이미지처럼 축이 여러 개인 배열도 Tensor로 표현합니다. 여기서 rank는 <strong>배열의 축 수(ndim)</strong>를 뜻하며 선형대수학의 행렬 rank와 다릅니다.</p><p>예제 shape <code>[2,2,3]</code>은 첫 번째 축에 항목 2개, 두 번째에 2개, 세 번째에 채널 3개로 <strong>총 12개 값</strong>입니다. 축 이름과 물리 의미는 배열만 보고 자동 결정되지 않습니다.</p>"""
+                pixel_lead("tensor") + """<p>Tensor(텐서)는 수치 배열을 일반화한 표현입니다. 초급 실습에서 Scalar는 rank 0, Vector는 rank 1, Matrix는 rank 2로 볼 수 있으며, RGB 이미지처럼 축이 여러 개인 배열도 Tensor로 표현합니다. 여기서 rank는 <strong>배열의 축 수(ndim)</strong>를 뜻하며 선형대수학의 행렬 rank와 다릅니다.</p><p>예제 shape <code>[2,2,3]</code>은 첫 번째 축에 항목 2개, 두 번째에 2개, 세 번째에 채널 3개로 <strong>총 12개 값</strong>입니다. 축 이름과 물리 의미는 배열만 보고 자동 결정되지 않습니다.</p>"""
                 + svg('<rect x="65" y="50" width="240" height="105" rx="8" fill="#edf3ff" stroke="#9eb7e9"/><rect x="110" y="34" width="240" height="105" rx="8" fill="#dbe7fa" stroke="#7d9fdd"/><rect x="155" y="18" width="240" height="105" rx="8" fill="#c3d4f4" stroke="#5682c8"/><text x="445" y="74" fill="#203455" font-size="21">[2, 2, 3]</text><text x="445" y="108" fill="#526681" font-size="18">2 × 2 × 3 = 12</text>', 196, '축 3개를 가진 Tensor의 개념도; 실제 배열 요소 수는 12개입니다.')),
             section("example", "축 수와 요소 수",
                 equation("P4_TENSOR") +
@@ -129,7 +131,7 @@ def register_foundation_notes(note, section, table, callout, equation, svg):
         "축의 순서를 실제로 바꿔도 18개 값이 보존되는지 확인합니다.",
         "기초 수학", "P4 · 05 SHAPE", 18, [
             section("shape", "Shape는 무엇을 정하는가?",
-                """<p>Shape(형상)는 축별 길이를 모아 놓은 튜플입니다. Dimension(차원)은 문맥에 따라 축 수 또는 축 길이를 뜻할 수 있으므로 모호하면 <strong>rank=축 수</strong>, <strong>axis=축 번호</strong>, <strong>size=해당 축 길이</strong>로 분리해 적습니다.</p><p>이미지 HWC <code>(2,3,3)</code>은 높이 2, 너비 3, 채널 3이며 총 <strong>18개 원소</strong>입니다. 채널을 첫 축으로 옮긴 CHW는 <code>(3,2,3)</code>입니다. 같은 18개 값이라도 요소의 위치를 바르게 옮기려면 <code>transpose</code>를 사용합니다.</p>"""
+                pixel_lead("shape") + """<p>Shape(형상)는 축별 길이를 모아 놓은 튜플입니다. Dimension(차원)은 문맥에 따라 축 수 또는 축 길이를 뜻할 수 있으므로 모호하면 <strong>rank=축 수</strong>, <strong>axis=축 번호</strong>, <strong>size=해당 축 길이</strong>로 분리해 적습니다.</p><p>이미지 HWC <code>(2,3,3)</code>은 높이 2, 너비 3, 채널 3이며 총 <strong>18개 원소</strong>입니다. 채널을 첫 축으로 옮긴 CHW는 <code>(3,2,3)</code>입니다. 같은 18개 값이라도 요소의 위치를 바르게 옮기려면 <code>transpose</code>를 사용합니다.</p>"""
                 + svg('<rect x="40" y="40" width="272" height="116" rx="9" fill="#edf3ff"/><text x="175" y="82" text-anchor="middle" fill="#203455" font-size="24">HWC</text><text x="175" y="120" text-anchor="middle" fill="#526681" font-size="22">(2, 3, 3)</text><path d="M334 98 H424" stroke="#2454d8" stroke-width="4"/><path d="M424 98 l-15 -8 v16 z" fill="#2454d8"/><rect x="448" y="40" width="272" height="116" rx="9" fill="#e5f5f2"/><text x="580" y="82" text-anchor="middle" fill="#203455" font-size="24">CHW</text><text x="580" y="120" text-anchor="middle" fill="#526681" font-size="22">(3, 2, 3)</text>', 198, 'Transpose로 HWC에서 CHW 축 순서 변경: 18개 원소 보존.')),
             section("example", "Reshape와 Transpose를 구분",
                 equation("P4_SHAPE") +
@@ -150,7 +152,7 @@ def register_foundation_notes(note, section, table, callout, equation, svg):
         "입력의 대응 원소를 곱해 더한 결과가 Scalar 32임을 검산합니다.",
         "기초 수학", "P4 · 06 DOT PRODUCT", 16, [
             section("dot-product", "왜 Dot Product를 배우는가?",
-                """<p>Dot Product(내적)는 길이가 같은 두 벡터의 대응 원소끼리 곱한 뒤 전부 더하는 연산입니다. 예를 들어 입력 <code>[1,2,3]</code>과 가중치 <code>[4,5,6]</code>을 합치면 결과는 <strong>Scalar 하나</strong>입니다. Kernel의 원소별 곱·합이나 Matrix Multiplication도 이 계산을 반복합니다.</p>"""
+                pixel_lead("dot-product") + """<p>Dot Product(내적)는 길이가 같은 두 벡터의 대응 원소끼리 곱한 뒤 전부 더하는 연산입니다. 예를 들어 입력 <code>[1,2,3]</code>과 가중치 <code>[4,5,6]</code>을 합치면 결과는 <strong>Scalar 하나</strong>입니다. Kernel의 원소별 곱·합이나 Matrix Multiplication도 이 계산을 반복합니다.</p>"""
                 + svg('<rect x="24" y="35" width="335" height="116" rx="9" fill="#edf3ff"/><text x="190" y="75" text-anchor="middle" fill="#203455" font-size="22">1×4  +  2×5  +  3×6</text><text x="190" y="119" text-anchor="middle" fill="#526681" font-size="22">4  +  10  +  18</text><path d="M375 90 H468" stroke="#2454d8" stroke-width="4"/><path d="M468 90 l-15 -8 v16 z" fill="#2454d8"/><rect x="495" y="35" width="217" height="116" rx="9" fill="#e5f5f2"/><text x="600" y="99" text-anchor="middle" fill="#203455" font-size="33">32</text>', 190, 'Dot Product의 세 쌍 원소별 곱셈·합산: 4 + 10 + 18 = 32.')),
             section("example", "단계별 수치 검산",
                 equation("P4_DOT") +
@@ -170,7 +172,7 @@ def register_foundation_notes(note, section, table, callout, equation, svg):
         "선형·Affine·비선형 함수를 구분하고 출력값을 직접 계산합니다.",
         "기초 수학", "P4 · 07 FUNCTION", 16, [
             section("function", "Function(함수)은 무엇을 하는가?",
-                """<p>Function(함수)는 입력을 정해진 규칙에 따라 출력으로 변환하는 대응입니다. 같은 입력에는 같은 출력이 나와야 하는 일반적인 결정적 함수 예시를 먼저 봅니다. <code>f(x)=2x</code>는 선형(linear), <code>g(x)=2x+1</code>은 상수항이 있는 Affine, <code>h(x)=max(0,x)</code>는 ReLU 비선형 함수입니다.</p><p>MLP와 CNN의 Activation은 여러 층이 단순한 하나의 Affine 변환으로 합쳐지는 것을 막고 복잡한 대응을 학습하게 합니다.</p>"""
+                pixel_lead("function") + """<p>Function(함수)는 입력을 정해진 규칙에 따라 출력으로 변환하는 대응입니다. 같은 입력에는 같은 출력이 나와야 하는 일반적인 결정적 함수 예시를 먼저 봅니다. <code>f(x)=2x</code>는 선형(linear), <code>g(x)=2x+1</code>은 상수항이 있는 Affine, <code>h(x)=max(0,x)</code>는 ReLU 비선형 함수입니다.</p><p>MLP와 CNN의 Activation은 여러 층이 단순한 하나의 Affine 변환으로 합쳐지는 것을 막고 복잡한 대응을 학습하게 합니다.</p>"""
                 + svg('<rect x="50" y="45" width="160" height="107" rx="12" fill="#edf3ff"/><text x="130" y="107" text-anchor="middle" fill="#203455" font-size="26">x = −2</text><path d="M222 98 H298" stroke="#2454d8" stroke-width="4"/><rect x="314" y="45" width="169" height="107" rx="12" fill="#e5f5f2"/><text x="397" y="108" text-anchor="middle" fill="#203455" font-size="22">ReLU(x)</text><path d="M497 98 H556" stroke="#2454d8" stroke-width="4"/><rect x="570" y="45" width="145" height="107" rx="12" fill="#edf3ff"/><text x="643" y="108" text-anchor="middle" fill="#203455" font-size="30">0</text>', 192, 'ReLU는 음수 입력 −2를 0으로 바꾸는 비선형 함수입니다.')),
             section("example", "선형·Affine·ReLU의 출력 비교",
                 equation("P4_FUNCTION") +
