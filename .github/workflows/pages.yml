@@ -19,7 +19,9 @@ jobs:
           python3 scripts/build.py
           python3 scripts/validate.py
           node --check assets/site.js
+          node --test scripts/test_patchcore_math.cjs
           python3 -m unittest discover -s scripts -p test_p4_examples.py -v
+          python3 -m unittest discover -s scripts -p test_patchcore_lab.py -v
 
   deploy:
     if: github.event_name != 'pull_request'
