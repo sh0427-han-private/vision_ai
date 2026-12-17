@@ -1,5 +1,93 @@
 """CS231n course-map note for the Vision AI study site."""
 
+from math import sqrt
+
+from training_reading import illustration
+
+
+READING_CHECKPOINTS = {
+    "classification": "흐릿한 정상 사진과 선명한 불량 사진 중 어느 쪽이 기준 사진에 더 가까울까요? "
+                      "픽셀 거리와 우리가 원하는 검사 답이 같지 않을 수 있음을 확인합니다.",
+    "linear": "점수는 어떤 답 쪽이 앞서 있는지, 손실은 정답과 어떻게 어긋났는지를 말합니다. "
+              "같은 세 숫자 [2, 1, −1]로 두 개념을 구분합니다.",
+    "optimization": "정답과 어긋났다면 무엇을 얼마나 바꿔야 할까요? 아래의 가중치 1 → 1.8 한 번만 먼저 따라갑니다. "
+                    '<a href="training.html#loop">같은 숫자의 움직임을 그림으로 보기</a>.',
+    "nn": "아래 표의 ReLU부터 봅니다. −2, 0.5, 3을 각각 넣으면 0, 0.5, 3이 됩니다. "
+          "실수 전체에서 0을 기준으로 꺾이는 이 모양을 직선 하나로 만들 수 있을까요?",
+    "training": "제일 먼저 작은 데이터에서 모델이 학습할 수 있는지 확인합니다. "
+                "학습 오차가 아예 안 줄 때와 학습 오차만 줄 때, 아래 표에서 다른 진단 줄을 찾아보세요.",
+    "cnn": "아래 예의 3×3 필터 한 칸에서 시작합니다. 같은 필터의 stride만 1에서 2로 바꿨을 때 "
+           "사진의 가로·세로가 어떻게 줄고 작은 결함에 뭐가 남을지 먼저 보세요.",
+    "architectures": "모델 이름을 외우기 전에 그림에서 해상도가 처음 작아지는 지점과 채널이 늘어나는 지점을 각각 찾아봅니다. "
+                     "두 변화는 같은 말이 아닙니다.",
+    "visualization": "카메라 색이나 배경이 바뀌자 답도 바뀌었다고 가정해 보세요. "
+                     "시각화는 ‘모델이 배경을 단서로 썼을까?’라는 가설이지 확인 자체는 아닙니다.",
+    "transfer": "검사용 사진이 적다면 먼저 기존 특징을 고정했을 때와 일부를 다시 배울 때를 "
+                "같은 검증 데이터로 비교합니다. 출발점과 최종 평가를 구분합니다.",
+    "modern": "새 주제를 서로 다른 질문으로 읽습니다. Transformer는 정보를 섞는 구조, 자기지도 학습은 "
+              "학습 신호를 만드는 방법, diffusion은 점진적으로 잡음을 덜어 이미지를 만드는 계열입니다.",
+}
+
+
+def reading_choices():
+    """Expose four useful entry paths before the full reference outline."""
+    paths = (
+        ("first", "사진을 처음 분류한다면",
+         '1. <a href="#classification">사진끼리 비교</a> → 2. <a href="#linear">클래스별 점수</a>',
+         "사람이 보는 의미와 픽셀 거리의 차이를 한 문장으로 설명할 수 있으면 됩니다."),
+        ("learning", "정답과 다른 예측을 고치려면",
+         '3. <a href="#optimization">가중치 한 번 갱신</a> → 4. <a href="#nn">비선형성</a> '
+         '→ 5. <a href="#training">작게 먼저 진단</a>',
+         "아래의 가중치 1 → 1.8 한 번부터 따라가세요. 수식 전체를 먼저 외울 필요는 없습니다."),
+        ("geometry", "CNN 그림의 가로·세로를 읽으려면",
+         '6. <a href="#cnn">입력에서 특징</a> → 7. <a href="#architectures">층을 묶은 구조</a> '
+         '→ 8. <a href="#visualization">어떤 단서를 쓰는지</a>',
+         "미세 결함을 생각하며 이미지가 줄어드는 지점 하나와 검증하고 싶은 단서 하나를 찾습니다."),
+        ("use", "배운 모델을 새 검사에 적용하려면",
+         '9. <a href="#transfer">기존 모델 활용</a> → 10. <a href="#modern">현대 Vision 모델의 자리</a>',
+         '처음엔 이전에 학습한 특징을 어디까지 사용할지 정해 보세요. '
+         '판정 기준과 최종 평가는 <a href="training.html#start">학습·평가 예시</a>에서 이어집니다.'),
+    )
+    return (
+        '<p>처음에는 한 경로만 따라가도 됩니다. 그림과 작은 수치 예시를 먼저 보고, '
+        '정의와 수식·원문은 같은 절 아래에서 찾아보세요.</p>'
+        '<nav class="two-col" aria-label="질문으로 시작하는 CS231n 읽기 경로">'
+        + ''.join(f'<div class="mini-card" data-cs-reading-path="{key}"><h3>{title}</h3>'
+                  f'<p>{links}</p><p class="small">{check}</p></div>' for key, title, links, check in paths)
+        + '</nav>'
+    )
+
+
+def first_distance():
+    """Preview the unchanged three-value distance example from classification."""
+    left, right = (1, 2, 3), (2, 2, 5)
+    delta = [b - a for a, b in zip(left, right)]
+    l1 = sum(map(abs, delta))
+    l2 = sqrt(sum(change*change for change in delta))
+    columns = (208, 291, 374)
+    art = (
+        '<text x="26" y="23" fill="#203455" font-size="17" font-weight="750">기준 사진</text>'
+        '<text x="26" y="91" fill="#203455" font-size="17" font-weight="750">비교 사진</text>'
+    )
+    for x, a, b, difference in zip(columns, left, right, delta):
+        label = f"{difference:+d}" if difference else "0"
+        art += (
+            f'<rect x="{x-28}" y="5" width="56" height="28" rx="5" fill="#e2ebf9"/>'
+            f'<text x="{x}" y="25" text-anchor="middle" fill="#244d79" font-size="19" font-weight="750">{a}</text>'
+            f'<path d="M{x} 35v31m-4-5 4 5 4-5" fill="none" stroke="#6a8ba5" stroke-width="2"/>'
+            f'<text x="{x+11}" y="54" fill="#1a6356" font-size="16" font-weight="750" '
+            f'data-cs-delta="{difference}">{label}</text>'
+            f'<rect x="{x-28}" y="73" width="56" height="28" rx="5" fill="#e0f0eb"/>'
+            f'<text x="{x}" y="93" text-anchor="middle" fill="#165b4e" font-size="19" font-weight="750">{b}</text>'
+        )
+    return illustration(
+        art, 110, '세 숫자 1, 2, 3과 2, 2, 5의 차이 +1, 0, +2. 같은 두 벡터의 L1 거리는 3, L2 거리는 약 2.236입니다.',
+        f'두 사진의 예시 숫자입니다. 같은 차이도 <strong>크기를 더하면 {l1}(L1), '
+        f'직선 거리로 재면 약 {l2:.3f}(L2)</strong>입니다. '
+        '<a href="#classification">사진을 비교하는 기준부터 보기 →</a>',
+        f' data-learning-opening="cs231n" data-l1="{l1}" data-l2="{l2}"', compact=True,
+    )
+
 
 def register_cs231n(
     note,
@@ -10,6 +98,14 @@ def register_cs231n(
     flow,
 ):
     """Register a structured CS231n study map."""
+
+    def guided_section(anchor, title, detail):
+        if anchor == "map":
+            detail = first_distance() + reading_choices() + detail
+        elif anchor in READING_CHECKPOINTS:
+            detail = (f'<p data-cs-checkpoint="{anchor}"><strong>먼저 해 보기:</strong> '
+                      f'{READING_CHECKPOINTS[anchor]}</p>') + detail
+        return section(anchor, title, detail)
 
     note(
         "cs231n",
@@ -22,7 +118,7 @@ def register_cs231n(
         "07 · CS231N COURSE MAP",
         70,
         [
-            section(
+            guided_section(
                 "map",
                 "CS231n을 하나의 데이터 흐름으로 보기",
                 """
@@ -61,7 +157,7 @@ captioning, self-supervised learning, diffusion, CLIP과 DINO까지 연결합니
                     ),
                 ),
             ),
-            section(
+            guided_section(
                 "classification",
                 "1. Image Classification: 데이터가 곧 경험이다",
                 """
@@ -108,7 +204,7 @@ L1 거리는 3, L2 거리는 √5 ≈ 2.236입니다. 실제 32 × 32 × 3 CIFAR
 추가로 생각해야 합니다.</p>
 """,
             ),
-            section(
+            guided_section(
                 "linear",
                 "2. Linear Classifier: 점수와 loss를 분리해서 보기",
                 """
@@ -123,7 +219,9 @@ L1 거리는 3, L2 거리는 √5 ≈ 2.236입니다. 실제 32 × 32 × 3 CIFAR
                 + """
 <p>예를 들어 logits가 <code>[2, 1, -1]</code>이면 softmax 확률은 대략
 <code>[0.705, 0.259, 0.035]</code>입니다. 첫 클래스가 정답이라면
-cross-entropy는 <code>-log(0.705) ≈ 0.350</code>입니다. 같은 score에 대해서도
+cross-entropy는 <code>-log(0.705) ≈ 0.350</code>입니다(표시한 확률로 계산한 근삿값).
+softmax로 바꾼 값들의 합은 1이지만, 0.705가 실제로 70.5%의 정답률을 보장하지는
+않습니다. 같은 score에 대해서도
 SVM의 multiclass hinge loss는 “정답 점수가 다른 클래스보다 margin만큼 높은가?”를
 봅니다. 두 loss는 목적은 분류지만 벌점을 주는 방식이 다릅니다.</p>
 """
@@ -146,7 +244,7 @@ L2 regularization은 큰 가중치에 비용을 주어 특정 입력 차원에 �
                     ),
                 ),
             ),
-            section(
+            guided_section(
                 "optimization",
                 "3. Optimization과 Backpropagation: W를 어떻게 바꿀까?",
                 """
@@ -174,7 +272,7 @@ gradient를 구한다</strong>고 이해하는 편이 정확합니다. 덧셈 �
 gradient가 흐릅니다.</p>
 """,
             ),
-            section(
+            guided_section(
                 "nn",
                 "4. Neural Network: 선형 변환 사이에 비선형성을 넣는 이유",
                 """
@@ -225,7 +323,7 @@ gradient가 흐릅니다.</p>
                     ),
                 ),
             ),
-            section(
+            guided_section(
                 "training",
                 "5. Learning & Evaluation: 학습이 되는지 먼저 진단하기",
                 """
@@ -277,7 +375,7 @@ learning rate와 scheduler, batch size, weight decay가 함께 만들어 내는 
 validation에서 하고 test는 마지막까지 격리합니다.</p>
 """,
             ),
-            section(
+            guided_section(
                 "cnn",
                 "6. Convolutional Network: 공간 구조를 보존한 채 특징을 계산하기",
                 """
@@ -308,7 +406,7 @@ downsampling 후 몇 cell로 남는지 계산하는 것이 중요합니다.</p>
                     ),
                 ),
             ),
-            section(
+            guided_section(
                 "architectures",
                 "7. CNN Architecture: 블록 이름보다 계산과 정보 흐름을 보기",
                 """
@@ -335,7 +433,7 @@ downsampling 후 몇 cell로 남는지 계산하는 것이 중요합니다.</p>
 필요합니다.</p>
 """,
             ),
-            section(
+            guided_section(
                 "visualization",
                 "8. Understanding CNN: 모델이 무엇을 봤는지 확인하는 도구",
                 """
@@ -374,7 +472,7 @@ feature activation maximization 등은 서로 다른 질문에 답합니다.</p>
 최종 판단은 controlled ablation과 분리된 test 데이터로 검증해야 합니다.</p>
 """,
             ),
-            section(
+            guided_section(
                 "transfer",
                 "9. Transfer Learning: 처음부터 학습할지, 어디까지 풀지",
                 """
@@ -409,7 +507,7 @@ rate를 주는 방식도 사용할 수 있습니다. BatchNorm 통계를 고정�
 동일 split에서 비교해야 합니다.</p>
 """,
             ),
-            section(
+            guided_section(
                 "modern",
                 "10. 2026 확장: Transformer · SSL · Diffusion · CLIP · DINO",
                 """
