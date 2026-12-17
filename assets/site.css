@@ -44,3 +44,29 @@
 .resource-source{display:block;color:var(--muted);margin-top:14px;overflow-wrap:anywhere}
 .sidebar .nav-label{overflow-wrap:anywhere;letter-spacing:.05em}
 @media(max-width:1050px){.contents-grid{grid-template-columns:1fr}}
+
+/* One native chapter list: usable inline without JS and a rail at wide widths. */
+#chapter-jumps { display:block; position:static; align-self:start; max-height:none; overflow:visible;
+  border:1px solid var(--line); padding:0; margin:0 0 22px; border-radius:8px; background:var(--paper); }
+#chapter-jumps summary { padding:8px 12px; min-height:44px; color:var(--ink); margin:0; }
+#chapter-jumps nav { padding:4px 13px 7px; }
+#chapter-jumps nav a { margin:0; padding:6px 0; min-height:35px; line-height:1.35; }
+#chapter-jumps nav a+a { border-top:1px solid var(--line); }
+.layout > #chapter-jumps { position:sticky; top:30px; max-height:calc(100vh - 60px); overflow:auto;
+  padding:0 0 0 17px; border:0; border-left:1px solid var(--line); border-radius:0; background:transparent; }
+.layout > #chapter-jumps summary { display:none; }
+.layout > #chapter-jumps nav { padding:0; }
+.layout > #chapter-jumps nav::before { content:'이 페이지 목차'; display:block; margin-bottom:9px; font-weight:750; }
+.layout > #chapter-jumps nav a { padding:4px 0; min-height:0; margin-bottom:6px; }
+.layout > #chapter-jumps nav a+a { border-top:0; }
+/* Closed mobile navigation must not be merely painted off-screen. */
+.sidebar-close { display:none; }
+body:not(.site-nav-ready) .menu { display:none; }
+.sidebar-backdrop { position:fixed; inset:0; z-index:29; background:#07112566; }
+@media (max-width:800px) {
+  .sidebar:not(.open) { visibility:hidden; pointer-events:none; }
+  .sidebar.open { box-shadow:none; }
+  .sidebar-close { display:block; margin:0 0 10px auto; padding:4px 11px; min-height:37px; color:#fff;
+    background:#253858; border-color:#667a9d; }
+  .sidebar-close:hover { background:#374e79; }
+}
