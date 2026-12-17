@@ -107,8 +107,8 @@ def unet_picture():
 
 PIXELS_OPENINGS = {
     'overview': ('파일에서 픽셀 배열과 모델 입력까지',
-                 '<p><strong>사진에서 ‘사과’라는 이름 대신 어떤 숫자가 나올까요?</strong> '
-                 '사과 옆의 작은 격자에서 표시한 한 칸을 먼저 보세요.</p>'),
+                 '<p><strong>사진을 읽으면 ‘사과’라는 이름 대신 색 숫자가 나와요.</strong> '
+                 '설명용 한 칸의 빨강·초록·파랑은 <strong>[173, 9, 13]</strong>을 그림에서 찾아보세요.</p>'),
     'pixels': ('흑백·RGB·RGBA의 배열과 값 범위',
                '<p><strong>같은 칸의 색을 어떻게 적을까요?</strong> 흑백은 밝기 하나로, RGB 색은 같은 위치의 빨강·초록·파랑 세 값으로 표현해요. '
                '빨강·초록·파랑이 세 단계로 바뀌는 게 아니라, <strong>그 칸에 동시에 붙은 값</strong>이에요. 앞의 8 × 8 격자는 설명용 숫자이고, 아래 사과 채널 그림의 숫자는 원본 이미지의 한 위치에서 읽었어요.</p>'
@@ -186,7 +186,7 @@ def use_easy_openings(notes, promoted_pixels):
                         body = pick_out(body, visual)
                         easy += visual
                 if slug == 'pixels' and anchor == 'overview':
-                    easy += ('<p>선택한 칸에는 빨강 173, 초록 9, 파랑 13처럼 색을 적습니다. 숫자 어느 곳에도 사과라는 이름은 없어요. '
+                    easy += ('<p>세 숫자는 그 칸의 색을 알려 줍니다. 숫자 어느 곳에도 사과라는 이름은 없어요. '
                              '실제 이미지의 한 점은 다음 구역에서 살펴봅니다.</p>')
                 if '<div class="diagram">' in body:
                     body = ('<p class="small">자세한 도식이 화면보다 넓으면 도식 안을 좌우로 밀어 보세요.</p>' + body)

@@ -31,7 +31,9 @@ class VisionApplicationReadingTest(unittest.TestCase):
         page = note('pixels')
         opening = block(page, 'overview').split('<details', 1)[0]
         self.assertIn('[173, 9, 13]', opening)
+        self.assertIn('설명용 한 칸의 빨강·초록·파랑은 <strong>[173, 9, 13]</strong>', opening)
         self.assertIn('직접 자르고 검산한 값이 아닙니다', opening)
+        self.assertLess(opening.index('pixel-sample-readout'), opening.index('chapter-pixel-grid'))
         park_window = page.split('id="pixels"', 1)[1].split('id="layout"', 1)[0]
         park, expert = park_window.split('<details data-study-depth="detail">', 1)
         self.assertEqual(page.count('id="rgb-3d"'), 1)
