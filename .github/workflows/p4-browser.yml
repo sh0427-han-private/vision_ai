@@ -37,6 +37,7 @@ jobs:
         run: |
           python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/p4-http.log 2>&1 &
           node scripts/p4_browser.mjs
+          node scripts/pca_plane_browser.mjs
       - name: Preserve 1440px and 390px screenshots
         if: always()
         uses: actions/upload-artifact@v4

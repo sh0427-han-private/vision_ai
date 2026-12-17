@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded',() => {
   const prev=$('[data-plane-prev]'),next=$('[data-plane-next]'),pause=$('[data-plane-pause]'),replay=$('[data-plane-replay]');
   const title=$('[data-plane-title]'),count=$('[data-plane-count]'),legend=$('[data-plane-legend]'),result=$('[data-plane-readout]');
   const candBox=$('[data-plane-candidates]'),candButtons=[...candBox.querySelectorAll('button')],orbit=$('[data-plane-orbit]');
-  const dots=[...lab.querySelectorAll('.plane-steps li')];
+  const dots=[...lab.querySelectorAll('.plane-steps li')], turnButtons=[...orbit.querySelectorAll('button')];
   const add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,s)=>a.map(v=>v*s);
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), rad=x=>x*Math.PI/180;
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded',() => {
   ];
   const elapsedLimit=[1050,840,920,2200,1450];
   let step=0, variant=0, turn=0, mode='still', frame=0, motion=null, intent=0;
-  let wide=0,high=0;
+  let wide=0,high=0,advanceAfterProjection=false,projectionView=null;
 
   function orbitPose(yaw,elev) {
     const y=rad(yaw), e=rad(elev);
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded',() => {
   function blend(a,b,t) {
     const basis=math.cameraBasis(lerp(a.pu,b.pu,t),lerp(cross(a.pu,a.pv),cross(b.pu,b.pv),t));
     const pairBlend=a.paired<b.paired?clamp(.54+t*8):clamp(t*4);
-    return {camera:math.interpolateCamera(a.camera,b.camera,t),pu:basis.right,pv:basis.up,
+    return {camera:a.camera===b.camera?a.camera:math.interpolateCamera(a.camera,b.camera,t),pu:basis.right,pv:basis.up,
       plane:mix(a.plane,b.plane,t),lines:mix(a.lines,b.lines,t),paired:mix(a.paired,b.paired,pairBlend),
       projection:mix(a.projection,b.projection,t),flat:mix(a.flat,b.flat,t),color:mix(a.color,b.color,t)};
   }
@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded',() => {
     ++intent;
     cancelAnimationFrame(frame);
     if(reduced.matches) {
-      motion=null;mode='still';pose=to;draw();buttonState();return;
+      motion=null;mode='still';pose=to;draw();buttonState();finishAdvance();return;
     }
     motion={start,to,duration,t0:null,used:0};
     pose=start;mode='moving';draw();buttonState();
@@ -78,20 +78,45 @@ document.addEventListener('DOMContentLoaded',() => {
     pose=x===1?motion.to:blend(motion.start,motion.to,ease);
     if(x===1){mode='still';motion=null;}
     draw();
-    if(mode==='moving')frame=requestAnimationFrame(tick);else buttonState();
+    if(mode==='moving')frame=requestAnimationFrame(tick);else {buttonState();finishAdvance();}
   }
   function buttonState() {
     lab.dataset.planeMotion=mode;
+    lab.dataset.planeAdvance=advanceAfterProjection?'queued':'idle';
+    next.disabled=step===4||advanceAfterProjection;
+    next.textContent=advanceAfterProjection?'투영 후 →':'다음 →';
+    next.setAttribute('aria-label',advanceAfterProjection?'투영 뒤 다음 단계로 이동 예정':'다음 단계');
+    turnButtons.forEach(b=>b.disabled=step===3&&mode!=='still');
     pause.disabled=mode==='still'||reduced.matches;
     pause.textContent=mode==='paused'?'이어 보기':'잠깐 멈춤';
     replay.disabled=reduced.matches;
   }
+  function finishAdvance(){
+    if(!advanceAfterProjection||step!==3||mode!=='still'||pose.projection!==1)return;
+    const request=intent;
+    // Render the completed projection for a frame before starting any rotation.
+    requestAnimationFrame(()=>{
+      if(advanceAfterProjection&&intent===request&&step===3&&mode==='still')move(4);
+    });
+  }
   function move(n){
     if(n<0||n>4||n===step) return;
-    const goingBack=n<step;
-    step=n;turn=0;say();
+    if(n===4&&step===3&&(pose.projection!==1||mode!=='still')){
+      advanceAfterProjection=true;
+      if(mode==='paused'&&motion){mode='moving';motion.t0=null;frame=requestAnimationFrame(tick);}
+      buttonState();return;
+    }
+    const old=step, goingBack=n<old;
+    advanceAfterProjection=false;
+    if(old===3&&n===4)projectionView=pose.camera;
+    if(old===2&&n===3)projectionView=pose.camera;
+    if(!((old>=2&&n>=2)))turn=0;
+    step=n;say();
+    let to=preset(step);
+    if(step===3&&projectionView)to={...to,camera:projectionView};
+    if(old===3&&step===2)to={...to,camera:pose.camera};
     const duration=goingBack&&(step===2||step===3)?1520:elapsedLimit[step];
-    begin(preset(step),duration);
+    begin(to,duration);
   }
   function say(){
     lab.dataset.planeStep=String(step+1);
@@ -123,6 +148,7 @@ document.addEventListener('DOMContentLoaded',() => {
     lab.dataset.planeMotion=mode;
     lab.dataset.planeProjection=pose.projection.toFixed(3);
     lab.dataset.planeFlat=pose.flat.toFixed(3);
+    lab.dataset.planeView=pose.camera.front.map(x=>x.toFixed(8)).join(',');
     if(!wide||!high)return;
     const cam=pose.camera, pixel=Math.min(wide/11.7,high/11.4);
     const map=point=>{
@@ -264,14 +290,23 @@ document.addEventListener('DOMContentLoaded',() => {
     else if(mode==='paused'&&motion){mode='moving';motion.t0=null;frame=requestAnimationFrame(tick);}
     buttonState();
   });
-  replay.addEventListener('click',()=>begin(preset(step),elapsedLimit[step],step===0?raw:preset(step-1)));
+  replay.addEventListener('click',()=>{
+    advanceAfterProjection=false;
+    if(step===3){
+      projectionView=pose.camera;
+      const target={...preset(3),camera:projectionView};
+      begin(target,elapsedLimit[3],{...target,projection:0});
+    }else if(step===4){
+      begin(preset(4),elapsedLimit[4],{...preset(3),camera:projectionView||preset(3).camera});
+    }else begin(preset(step),elapsedLimit[step],step===0?raw:preset(step-1));
+  });
   candButtons.forEach((b,i)=>b.addEventListener('click',()=>{if(i===variant)return;variant=i;say();begin(preset(step),690);}));
-  orbit.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  turnButtons.forEach(b=>b.addEventListener('click',()=>{
     turn=clamp(turn+Number(b.dataset.planeTurn)*12,-30,30);begin(preset(step),550);
   }));
   reduced.addEventListener('change',()=>{
     if(reduced.matches&&motion){cancelAnimationFrame(frame);pose=motion.to;motion=null;mode='still';draw();}
-    buttonState();
+    buttonState();finishAdvance();
   });
   say();buttonState();$('[data-plane-interactive]').disabled=false;
   lab.dataset.planeReady='true';resize();
