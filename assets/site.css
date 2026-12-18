@@ -70,3 +70,7 @@ body:not(.site-nav-ready) .menu { display:none; }
     background:#253858; border-color:#667a9d; }
   .sidebar-close:hover { background:#374e79; }
 }
+
+/* Preserve the original footer note and let the author wrap on narrow screens. */
+.footer{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+.footer .site-author{margin-inline-start:auto;max-width:100%;text-align:right;overflow-wrap:anywhere}

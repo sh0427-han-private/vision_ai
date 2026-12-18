@@ -11,6 +11,7 @@ from training_reading import add_training_reading
 from home_paths import learning_paths
 from foundations_note import register_foundation_notes, extend_p4_notes
 from pixels_rgb_lab import rgb_study_lab
+from resize_scene import resize_scene
 from extra_diagrams import build_extra_diagrams, EXTRA_DIAGRAM_META
 from paper_figures import build_paper_figures, PAPER_FIGURE_META
 from reference_figures import build_reference_figures, REFERENCE_FIGURE_META, REFERENCE_VISUALS
@@ -888,7 +889,7 @@ note('pixels', '이미지는 어떻게 숫자가 될까?', '이미지 파일이 
 section('overview', '이미지 파일과 픽셀 배열은 같은 것이 아니다', '''<p>카메라나 저장장치에 있는 JPEG·PNG 파일은 곧바로 <code>[H,W,C]</code> 숫자 배열인 것이 아닙니다. 파일에는 압축된 이미지 데이터와 형식 정보가 들어 있고, <strong>decoder가 파일을 해석한 뒤</strong> 비로소 각 위치의 픽셀 값을 가진 raster 배열을 얻습니다. 모델은 파일 형식 자체보다 이렇게 디코딩되고 전처리된 숫자 배열을 입력으로 받습니다.</p><p>예를 들어 디코딩된 224 × 224 RGB 이미지는 공간 위치가 50,176개이고, 각 위치에 R·G·B 세 값이 있으므로 총 <strong>150,528개의 채널 값</strong>을 가집니다. JPEG 파일의 용량이 작다고 해서 모델 입력의 숫자 개수도 적다는 뜻은 아닙니다. 압축 파일 크기와 디코딩된 배열 크기는 다른 개념입니다.</p>''' + callout('먼저 구분할 것', '파일 → decode → 픽셀 배열 → 전처리 → Tensor → 모델 순서로 생각하면, 이미지 I/O 문제와 모델 입력 문제를 섞지 않게 됩니다.') + chapter01_image_to_pixels()),
 section('pixels', '한 픽셀에는 무엇이 들어 있을까?', table(['표현', '자료 구조 예시', '의미'], [('8-bit Grayscale 예시', '<code>[H, W]</code> · 값 0~255', '한 위치를 밝기 값 하나로 표현합니다. 이 예시에서는 0이 검정, 255가 흰색입니다.'), ('RGB', '<code>[H, W, 3]</code> · <code>[220, 60, 30]</code>', '같은 공간 위치에 R, G, B 세 채널 값이 있습니다.'), ('RGBA', '<code>[H, W, 4]</code>', 'RGB에 투명도 alpha 채널이 추가된 예입니다. 모델이 항상 3채널만 받는 것은 아닙니다.')]) + '''<p>RGB 이미지 한 장을 세 장의 2차원 평면으로 생각해도 됩니다. R plane, G plane, B plane은 <strong>같은 (y,x) 좌표</strong>를 공유하며, 한 픽셀의 색은 그 위치의 세 채널 값을 함께 읽어 결정됩니다.</p><p>여기서 0~255는 흔한 8-bit 표현의 예시입니다. 실제 파이프라인에서는 10/12/16-bit 센서 값, float 이미지, 다른 color space도 사용할 수 있습니다. 또한 저장된 RGB 숫자는 조명·노출·white balance·감마 같은 카메라 처리의 영향을 받은 값이지, 물체의 고정된 “진짜 색 숫자”가 아닙니다.</p>''' + chapter01_rgb_channels() + rgb_study_lab()),
 section('layout', 'HWC, CHW, NCHW는 무엇이 다른가?', table(['표기', '예시 shape', '어디서 자주 보나'], [('HWC', '<code>[224, 224, 3]</code>', 'NumPy/OpenCV 계열의 디코딩 배열에서 흔한 축 순서'), ('CHW', '<code>[3, 224, 224]</code>', 'Torchvision의 image Tensor에서 흔한 축 순서'), ('NCHW', '<code>[32, 3, 224, 224]</code>', 'PyTorch <code>Conv2d</code>에 batch를 포함해 넣는 대표 형태')]) + '''<p>H, W, C, N은 각각 height, width, channel, batch를 뜻합니다. 같은 이미지라도 <code>[H,W,C]</code>와 <code>[C,H,W]</code>는 숫자의 개수가 같지만 <strong>축의 의미와 순서가 다릅니다.</strong> 이 순서를 바꿀 때는 <code>reshape</code>가 아니라 <code>transpose</code> 또는 <code>permute</code>처럼 축 자체를 재배치하는 연산을 사용해야 합니다.</p><p>OpenCV의 기본 컬러 읽기 결과는 BGR 순서입니다. 따라서 shape가 <code>[H,W,3]</code>으로 맞더라도 RGB 모델에 그대로 넣으면 빨강과 파랑 채널의 의미가 바뀔 수 있습니다. <strong>shape, channel order, dtype, value range를 함께 확인</strong>해야 합니다.</p>''' + callout('1920 × 1080 표기의 함정', '영상 해상도는 보통 width × height로 말하지만, HWC 배열 shape는 [height, width, channel] 순서이므로 [1080, 1920, 3]이 됩니다.')),
-section('resize', 'Resize는 단순히 픽셀 수만 줄이지 않는다', '''<p>모델 입력 크기를 맞추기 위해 resize를 자주 사용하지만, resize는 원본 픽셀을 그대로 골라 담는 작업이 아니라 새 격자에 값을 <strong>resampling</strong>하는 과정입니다. 특히 1920 × 1080 같은 16:9 이미지를 224 × 224로 직접 늘이거나 줄이면 종횡비가 바뀌어 원이나 객체 모양이 찌그러질 수 있습니다.</p>''' + table(['방법', '장점', '주의점'], [('직접 224×224 resize', '구현이 단순하고 출력 shape가 바로 고정됨', '원본 종횡비가 다르면 geometry 왜곡 가능'), ('비율 유지 후 center/random crop', '형태 비율을 유지', '가장자리 객체나 작은 defect가 crop으로 사라질 수 있음'), ('비율 유지 후 padding/letterbox', '전체 장면을 유지', 'padding 영역이 추가되고 실제 유효 영역 비율이 달라짐')]) + '''<p>또한 강한 downsampling에서는 작은 패턴이 몇 픽셀로 줄거나 interpolation 과정에서 약해질 수 있습니다. 작은 defect가 중요한 산업 영상이라면 “모델이 받는 최종 크기에서 defect가 몇 픽셀로 남는가?”를 반드시 확인해야 합니다. 사전학습 모델을 사용할 때는 임의의 resize 규칙을 만들기보다 해당 weight가 제공하는 공식 transform을 먼저 확인하는 편이 안전합니다.</p>''' + chapter01_resize_photo()),
+section('resize', 'Resize는 단순히 픽셀 수만 줄이지 않는다', '''<p>모델 입력 크기를 맞추기 위해 resize를 자주 사용하지만, resize는 원본 픽셀을 그대로 골라 담는 작업이 아니라 새 격자에 값을 <strong>resampling</strong>하는 과정입니다. 특히 1920 × 1080 같은 16:9 이미지를 224 × 224로 직접 늘이거나 줄이면 종횡비가 바뀌어 원이나 객체 모양이 찌그러질 수 있습니다.</p>''' + table(['방법', '장점', '주의점'], [('직접 224×224 resize', '구현이 단순하고 출력 shape가 바로 고정됨', '원본 종횡비가 다르면 geometry 왜곡 가능'), ('비율 유지 후 center/random crop', '형태 비율을 유지', '가장자리 객체나 작은 defect가 crop으로 사라질 수 있음'), ('비율 유지 후 padding/letterbox', '전체 장면을 유지', 'padding 영역이 추가되고 실제 유효 영역 비율이 달라짐')]) + '''<p>또한 강한 downsampling에서는 작은 패턴이 몇 픽셀로 줄거나 interpolation 과정에서 약해질 수 있습니다. 작은 defect가 중요한 산업 영상이라면 “모델이 받는 최종 크기에서 defect가 몇 픽셀로 남는가?”를 반드시 확인해야 합니다. 사전학습 모델을 사용할 때는 임의의 resize 규칙을 만들기보다 해당 weight가 제공하는 공식 transform을 먼저 확인하는 편이 안전합니다.</p>''' + chapter01_resize_photo() + resize_scene()),
 section('illumination', '같은 대상이어도 픽셀 값은 달라진다', '''<p>컴퓨터는 “같은 물체”라는 의미를 직접 입력받지 않습니다. 조명 세기, 노출, 색온도, white balance, 감마, 센서 노이즈가 바뀌면 같은 구조도 다른 숫자 배열로 기록될 수 있습니다. 아래 실습은 이 현상 중 <strong>밝기 gain과 clipping만 단순화해서</strong> 보여 주는 합성 예시입니다.</p>''' + chapter01_brightness_lab() + '''<p>예를 들어 원래 값 170에 gain 1.8을 적용하면 306이지만 8-bit 범위에서는 255로 잘립니다. 이처럼 서로 다른 원래 값이 모두 255가 되면 <strong>saturation으로 정보가 손실</strong>됩니다. 모델의 조명 강건성을 이야기할 때는 단순 augmentation뿐 아니라 실제 촬영 조건과 train/test 입력 분포를 함께 봐야 합니다.</p>''' + chapter01_lighting_photo()),
 section('normalization', 'dtype, scaling, normalization을 따로 확인하기', '''<p><code>uint8 → float32</code>는 자료형 변환이고, 255로 나누어 0~255를 0~1 범위로 바꾸는 것은 <strong>scaling</strong>입니다. 그 다음 채널별 평균과 표준편차를 이용해 값을 바꾸는 과정은 Torchvision에서 <strong>Normalize</strong>라고 부릅니다. 세 단계는 목적이 다르므로 “정규화했다”라는 한 문장으로 뭉뚱그리면 전처리 오류를 찾기 어렵습니다.</p>''' + equation('x_scaled = x_uint8 / 255\nx_normalized = (x_scaled − mean) / std') + '''<p>가상의 한 채널에서 픽셀 값이 128, mean이 0.5, std가 0.25라면 <code>128/255 ≈ 0.50196</code>이고, 이후 <code>(0.50196 − 0.5)/0.25 ≈ 0.00784</code>가 됩니다. normalization 이후 값은 0~1 범위를 벗어나거나 음수가 될 수 있으며, 이것은 오류가 아닙니다.</p><p>실제 RGB에서는 보통 채널마다 <code>mean[c]</code>, <code>std[c]</code>를 따로 사용합니다. 특히 사전학습 weight를 사용할 때는 resize/crop, dtype, scaling, normalization까지 포함한 공식 preprocessing transform을 그대로 확인해야 합니다.</p>''' + callout('모델 입력은 하나의 계약', '입력 크기 · axis order · channel order · dtype · value range · normalization이 모두 맞아야 합니다. 학습과 추론에서 이 계약이 달라지면 shape가 같아도 성능이 크게 흔들릴 수 있습니다.')),
 section('check', '스스로 설명해 보기', '''<details><summary>JPEG 파일을 읽기 전부터 [H,W,3] 배열이라고 말해도 될까?</summary><p>아닙니다. JPEG/PNG는 인코딩된 파일 형식이고, decoder가 해석한 뒤 픽셀 배열을 얻습니다.</p></details><details><summary>224 × 224 RGB 이미지의 값은 왜 50,176개가 아니라 150,528개일까?</summary><p>224 × 224 = 50,176은 공간 위치의 수입니다. 각 위치에 RGB 세 채널 값이 있으므로 50,176 × 3 = 150,528개입니다.</p></details><details><summary>[H,W,C]를 [C,H,W]로 바꿀 때 reshape를 쓰면 왜 위험할까?</summary><p>reshape는 저장된 숫자를 새 shape로 다시 해석할 뿐 축의 의미를 올바르게 교환하지 않습니다. transpose/permute처럼 axis를 명시적으로 재배치해야 합니다.</p></details><details><summary>1920 × 1080을 224 × 224로 바로 resize하면 항상 괜찮을까?</summary><p>아닙니다. 종횡비가 바뀌면 geometry가 왜곡될 수 있고, 강한 downsampling에서는 작은 패턴이 사라질 수 있습니다. 모델의 공식 transform과 task 특성을 기준으로 crop/pad/resize 전략을 선택해야 합니다.</p></details><details><summary>배치 크기를 16에서 32로 바꾸면 모델 파라미터 수도 두 배가 될까?</summary><p>아닙니다. 파라미터 수는 그대로이고, 한 번에 처리하는 입력과 중간 activation 양이 늘어 일반적으로 메모리 사용량이 증가합니다.</p></details>''')
@@ -984,7 +985,7 @@ apply_study_paths(NOTES)
 use_easy_openings(NOTES, {
     'overview': (chapter01_image_to_pixels(),),
     'pixels': (chapter01_rgb_channels(), rgb_study_lab()),
-    'resize': (chapter01_resize_photo(),),
+    'resize': (chapter01_resize_photo(), resize_scene()),
     'illumination': (chapter01_brightness_lab(),),
 })
 
@@ -1038,6 +1039,7 @@ def page(title, description, current, body, prefix=''):
     rgb_assets = (
         f'<link rel="stylesheet" href="{prefix}assets/pixels-rgb/lab.css">'
         f'<script type="module" src="{prefix}assets/pixels-rgb/lab.js"></script>'
+        f'<link rel="stylesheet" href="{prefix}assets/resize/scene.css"><script defer src="{prefix}assets/resize/scene.js"></script>'
         if current == 'pixels' else ''
     )
     vit_assets = (
@@ -1078,6 +1080,11 @@ def miniature(slug):
     return '<svg viewBox="0 0 390 100" aria-hidden="true">' + ''.join(f'<rect x="{32+i*82+j*6}" y="{30-j*5}" width="45" height="50" rx="4" fill="{["#aac1ee","#759ae6","#2454d8"][j]}" stroke="#fff"/>' for i in range(4) for j in range(3)) + '</svg>'
 
 
+def site_footer(note):
+    return (f'<footer class="footer"><span>{escape(note)}</span>'
+            '<span class="site-author">메모리 설비/부품기술팀 한상훈(sh0427.han)</span></footer>')
+
+
 def render():
     build_extra_diagrams(ROOT / 'assets' / 'diagrams' / 'extra')
     build_paper_figures(ROOT / 'assets' / 'diagrams' / 'paper')
@@ -1116,7 +1123,7 @@ def render():
             prev = NOTES[i-1] if i else None
             nex = NOTES[i+1] if i+1 < len(NOTES) else None
         body = annotate_first_terms(body, item["slug"])
-        body += '<nav class="pager" aria-label="이전 다음 자료">' + (f'<a href="{prev["slug"]}.html">← {prev["title"].split(":")[0]}</a>' if prev else '<a href="../index.html">← 전체 자료</a>') + (f'<a href="{nex["slug"]}.html">{nex["title"].split(":")[0]} →</a>' if nex else '<a href="../index.html">전체 자료 →</a>') + '</nav><footer class="footer">Vision AI Notes · 개인 학습 자료 · 최초 작성 2026.09.22</footer>'
+        body += '<nav class="pager" aria-label="이전 다음 자료">' + (f'<a href="{prev["slug"]}.html">← {prev["title"].split(":")[0]}</a>' if prev else '<a href="../index.html">← 전체 자료</a>') + (f'<a href="{nex["slug"]}.html">{nex["title"].split(":")[0]} →</a>' if nex else '<a href="../index.html">전체 자료 →</a>') + '</nav>' + site_footer('Vision AI Notes · 개인 학습 자료 · 최초 작성 2026.09.22')
         html = page(item['title'], item['subtitle'], item['slug'], body, '../')
         # A document may contain multiple independent SVGs; marker IDs must be unique.
         counter = 0
@@ -1201,7 +1208,7 @@ def render():
         other_topic = 'vision' if topic == 'ai' else 'ai'
         home += f'<section class="article-section"><h2>관련 분야로 이어서 공부하기</h2><p><a href="index.html?topic={other_topic}">{TOPIC_LABELS[other_topic]} 학습 자료 보기 →</a></p></section>'
         home += '</div>'
-    home += '<footer class="footer">Study Notes · AI · Vision AI · 설명용 수치 및 고정 필터는 실제 학습 결과와 구분합니다.</footer>'
+    home += site_footer('Study Notes · AI · Vision AI · 설명용 수치 및 고정 필터는 실제 학습 결과와 구분합니다.')
     (ROOT / 'index.html').write_text(page('학습 노트', 'AI와 Vision AI 분야별 한국어 학습 자료.', 'home', home), encoding='utf-8')
     print(f'Built {len(home_notes) + 1} HTML pages.')
 

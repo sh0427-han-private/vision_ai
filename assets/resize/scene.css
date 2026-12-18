@@ -1,0 +1,22 @@
+/* A study-page figure, not a second page shell. */
+.rs-scene{padding:clamp(12px,2vw,22px);margin:22px 0;border:1px solid #dfe5ef;border-radius:14px;background:#fff;color:var(--ink);min-width:0}
+.rs-scene h3{margin:0 0 5px;line-height:1.35}
+.rs-scene p{margin:4px 0 12px}.rs-board{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2fr);gap:10px}
+.rs-source,.rs-side{border:1px solid #dfe5ef;border-radius:10px;padding:10px;min-width:0}
+.rs-source{display:flex;flex-direction:column;justify-content:center;gap:8px;background:#eef3fb}
+.rs-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rs-side{display:grid;gap:7px;background:#fff}
+.rs-scene svg{display:block;width:100%;height:auto;overflow:hidden;border-radius:5px;background:#edf1f6}
+.rs-side svg{aspect-ratio:1}.rs-side image{image-rendering:pixelated}
+.rs-side header small,.rs-side header b{display:block}.rs-side header small,.rs-source small{color:#435a60}
+.rs-side strong{font-size:1.14rem;line-height:1.4}.rs-side strong small{font-size:.75rem;margin-left:.4em;color:#435a60}
+.rs-mark,.rs-mark-back{fill:none;stroke:white;stroke-width:2;vector-effect:non-scaling-stroke}
+.rs-mark-back{stroke:#253747;stroke-width:4}
+.rs-scene figcaption{margin-top:13px;color:var(--ink);text-align:left}.rs-scene figcaption strong{display:block}
+.rs-scene button{font:inherit;min-height:44px;padding:6px 14px;margin-top:9px;background:#edf3ff;color:#203b66;border:1px solid #adbcd0;border-radius:8px;cursor:pointer}
+.rs-scene button:focus-visible,.rs-scene summary:focus-visible{outline:3px solid #006cee;outline-offset:3px}
+.rs-scene [hidden]{display:none!important}.rs-scene details{margin:9px 0 0;padding:0;border:0;background:transparent}
+.rs-scene summary{display:list-item;width:fit-content;cursor:pointer;color:#29476a}.rs-scene details p{margin:6px 0 0}
+.rs-status{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+@media(max-width:840px){.rs-board{grid-template-columns:1fr}.rs-source{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.rs-source svg{grid-column:2;grid-row:1 / span 2}.rs-source small{grid-column:1;grid-row:2}}
+@media(max-width:430px){.rs-source,.rs-side{padding:7px}.rs-pair{gap:6px}.rs-side strong{font-size:1rem}}
